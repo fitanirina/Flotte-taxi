@@ -1,0 +1,56 @@
+# =====================================================================
+# Gestion de flotte de taxis — pile complète
+#   PostgreSQL 17  +  API Spring Boot  +  Application Angular (nginx)
+#
+# Usage :  docker compose up --build
+#   → application : http://localhost
+#   → API/Swagger : http://localhost:8080/swagger-ui/index.html
+#
+# Sans Docker ? Voir README.md → démarrage en développement (profil H2).
+# =====================================================================
+name: flotte-taxi
+
+services:
+  # --- Base de données ---
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: taxifleet
+      POSTGRES_USER: taxi
+      POSTGRES_PASSWORD: taxi
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taxi -d taxifleet"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  # --- API Spring Boot (Flyway crée le schéma + les données démo) ---
+  backend:
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/taxifleet
+      SPRING_DATASOURCE_USERNAME: taxi
+      SPRING_DATASOURCE_PASSWORD: taxi
+      # À remplacer en production réelle : variable d'environnement JWT_SECRET
+      APP_SECURITY_JWT_SECRET: "${JWT_SECRET:-flotte-taxi-jwt-secret-2026-cle-secrete-tres-longue!!}"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # --- Application Angular (nginx : statique + proxy /api) ---
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

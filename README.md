@@ -1,43 +1,69 @@
 # 🚕 Flotte-taxi — Gestion de flotte de taxis
 
-Application web de gestion d'une flotte de taxis :
-**backend Spring Boot (API REST)** + **frontend Angular (SPA)** + **PostgreSQL**.
+Application web complète de gestion d'une flotte de taxis à **Antananarivo (Madagascar)** :
 
-Interface en français, devise **MGA (ariary)**, fuseau **Africa/Antananarivo**.
+- **Backend** : API REST **Spring Boot 4** (Java **17**, Maven, PostgreSQL + Flyway, JWT, Swagger)
+- **Frontend** : SPA **Angular 22** + **Angular Material** (interface entièrement en français)
+- **Dev sans Docker** : profil **`dev`** avec base **H2 en mémoire** (aucune installation de base requise)
+- **Prod** : **`docker-compose.yml`** (PostgreSQL 17 + API + application)
 
-> 📄 Voir [`docs/CONCEPTION.md`](docs/CONCEPTION.md) pour l'architecture, le modèle de données
-> et la liste des écrans.
+Devise **MGA (ariary)**, fuseau **Africa/Antananarivo**, 4 rôles, cycle de vie complet des courses
+avec **attribution automatique par score pondéré explicable**.
+
+> 📄 Architecture, modèle de données et écrans : [`docs/CONCEPTION.md`](docs/CONCEPTION.md)
+
+---
+
+## Fonctionnalités par rôle
+
+| Rôle | Ce qu'il peut faire |
+|---|---|
+| **ADMIN** | Tout + gestion des comptes et des **paramètres** (poids de l'algorithme, commission) |
+| **MANAGER** | Tout le pilotage : courses, CRUD chauffeurs/véhicules/clients, disponibilité, **statistiques & revenus** |
+| **DISPATCHER** | **Dispatch des courses** : création, consultation des **candidats classés par score**, attribution (+ dérogations motivées), démarrage, achèvement, annulation |
+| **USER** | **Réserver** et suivre uniquement **ses propres courses** |
+
+**Cycle de vie** : `EN_ATTENTE → ASSIGNEE → EN_COURS → TERMINEE | ANNULEE`
+(chaque transition est validée côté serveur, tracée dans l'historique avec auteur et horodatage).
+
+**Attribution** : éligibilité stricte (permis valide, véhicule DISPONIBLE avec capacité suffisante,
+aucun chevauchement de course) puis **classement par score pondéré configurable**
+(DISTANCE, PICKUP_TIME, RECENT_RIDES, IDLE_TIME, LOAD_BALANCE, VEHICLE_MATCH).
+Un choix différent du rang 1 exige un **motif de dérogation** conservé dans `assignment_candidates`.
 
 ---
 
 ## Prérequis
 
-| Outil | Version | Usage |
-|---|---|---|
-| **Java (JDK)** | **17** ou + | compiler et lancer le backend |
-| **Maven** | 3.9+ | build du backend (`mvn`) |
-| **Node.js** | 20.19+ ou 22.12+ | compiler le frontend |
-| **VS Code** | dernière version | IDE recommandé |
-| PostgreSQL | 17 | base de production (**facultatif** : un profil `dev` H2 est fourni) |
+| Pour | Outils |
+|---|---|
+| **Développement** | **JDK 17+**, **Maven 3.9+**, **Node.js 22** (ou 20.19+) |
+| **Production** | **Docker** + Docker Compose (facultatif) |
+| IDE | **VS Code** + extensions *Extension Pack for Java* et *Angular Language Service* |
 
-**Extensions VS Code recommandées :**
-`Extension Pack for Java` (`vscjava.vscode-java-pack`) et `Angular Language Service` (`angular.ng-template`).
+> Pas de Docker ni de PostgreSQL ? Aucun problème : le profil `dev` démarre sur **H2 en mémoire**
+> avec les données de démonstration (voir ci-dessous).
 
 ---
 
-## Démarrage rapide (backend)
+## Démarrage en développement (recommandé, sans Docker)
+
+**Terminal 1 — API (base H2 en mémoire, port 8080) :**
 
 ```bash
 cd backend
-
-# 1) Lancer l'API en mode développement (base H2 en mémoire, aucun Docker requis)
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
-
-# 2) Ouvrir la documentation Swagger
-#    → http://localhost:8080/swagger-ui/index.html
 ```
 
-### Comptes de démonstration (données de démo chargées au démarrage)
+**Terminal 2 — Application (port 4200, proxy /api → 8080) :**
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+**Ouvrir <http://localhost:4200>** puis se connecter :
 
 | Identifiant | Mot de passe | Rôle |
 |---|---|---|
@@ -46,40 +72,30 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 | `dispatcher` | `dispatcher123` | DISPATCHER |
 | `user` | `user123` | USER |
 
-> Les mots de passe sont hachés (BCrypt) et modifiables via `POST /api/v1/auth/change-password`.
+- Swagger : <http://localhost:8080/swagger-ui/index.html>
+- Données démo : 6 véhicules, 8 chauffeurs (dont permis expiré, suspendu, sans véhicule…),
+  6 clients, 12 courses de démonstration (décembre 2026) — idéales pour tester les filtres.
 
-### Lancer avec PostgreSQL (profil par défaut)
-
-```bash
-# Créer la base puis adapter user/password dans backend/src/main/resources/application.yml
-psql -U postgres -c "CREATE DATABASE taxifleet;"
-mvn spring-boot:run
-```
-
-Les migrations **Flyway** (`V1__schema.sql`, `V2__demo_data.sql`) s'exécutent automatiquement.
+**Dans VS Code** : ouvrir le workspace **`Flotte-taxi.code-workspace`**
+(racine + backend + frontend + documentation).
 
 ---
 
-## Démarrage rapide (frontend)
+## Démarrage avec Docker (production)
 
 ```bash
-cd frontend
-npm install
-npm start        # → http://localhost:4200 (proxy /api vers localhost:8080)
+docker compose up --build
 ```
 
-> Lancez d'abord le backend (port 8080) : le proxy `/api` du serveur de
-> développement transmet les requêtes. Sans backend, l'application affiche
-> « Serveur injoignable ».
+| Service | Adresse |
+|---|---|
+| Application Angular | <http://localhost> |
+| API + Swagger | <http://localhost:8080/swagger-ui/index.html> |
+| PostgreSQL 17 | interne (volume `pgdata`) |
 
-**Session complète (deux terminaux) :**
-
-1. `cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=dev`
-2. `cd frontend && npm start`
-3. Ouvrir <http://localhost:4200> → connexion avec `admin` / `admin123`.
-
-**Dans VS Code** : ouvrir le workspace `Flotte-taxi.code-workspace`
-(racine + backend + frontend + docs).
+- Flyway crée automatiquement le schéma (**V1**) et les données démo (**V2**) au premier démarrage.
+- Le frontend (nginx) transmet `/api/` au backend : **aucun CORS à configurer**.
+- Variables utiles : `JWT_SECRET` (clé de signature des jetons, à définir en production réelle).
 
 ---
 
@@ -87,14 +103,42 @@ npm start        # → http://localhost:4200 (proxy /api vers localhost:8080)
 
 ```bash
 cd backend
-mvn test          # tests d'intégration (connexion, rôles 401/403/404, validation)
+mvn test        # ~50 tests d'intégration : sécurité/JWT, rôles 401/403/404,
+                # CRUD + validations, cycle de vie des courses, attribution,
+                # dérogations, revenus/paramètres, erreurs métier (409/400)
 ```
 
 ```bash
 cd frontend
-npm test          # tests unitaires (Vitest)
-npm run build     # vérifie la compilation TypeScript du projet complet
+npm test        # tests unitaires (Vitest)
+npm run build   # vérifie la compilation TypeScript complète (production)
 ```
+
+> Les migrations SQL sont rejouées à chaque démarrage du profil `dev` (H2 en mémoire)
+> : l'état de test est toujours propre.
+
+---
+
+## API (extrait — détail dans Swagger)
+
+Toutes les routes commencent par **`/api/v1`**.
+
+| Domaine | Routes principales | Droits |
+|---|---|---|
+| Authentification | `POST /auth/login` · `POST /auth/refresh` · `POST /auth/logout` · `POST /auth/change-password` | public / connecté |
+| Comptes | `GET|POST /users` · `PATCH /users/{id}` | ADMIN |
+| Chauffeurs | `GET /drivers` (recherche, filtres statut/permis/archivé, paginé) · `POST` · `PUT/{id}` · `DELETE/{id}` (archive) · `POST /{id}/restore` · `PATCH /{id}/status` | lecture : connecté · écriture : MANAGER/ADMIN |
+| Véhicules | idem + `GET /vehicles/{id}/history` | idem |
+| Clients | `GET /clients` · `POST` · `PUT/{id}` · `DELETE/{id}` (INACTIF) · `POST /{id}/restore` | idem |
+| Courses | `GET /rides` (filtres statut/période/client/chauffeur) · `POST` · `GET /{id}` (fiche + historique) · `GET /{id}/candidates` · `POST /{id}/assign` · `/start` · `/complete` · `/cancel` | lecture : USER limité aux siennes · actions : DISPATCHER+ |
+| Disponibilité | `GET /fleet/availability` | tous connectés |
+| Statistiques | `GET /statistics/revenue` · `/activity` · `/fleet` (filtres `from`/`to`/`driverId`/`vehicleId`) | MANAGER/ADMIN |
+| Paramètres | `GET|PUT /settings/scoring` (somme des poids = 1) · `GET|PUT /settings/finance` (commission ≤ 100 %) | ADMIN |
+
+**Erreurs** : format constant `{ code, message, details, timestamp }` —
+`BUSINESS_ERROR` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404),
+`DUPLICATE`/`INVALID_OPERATION` (409). Toutes les réponses d'erreur sont traduites
+en français dans l'interface.
 
 ---
 
@@ -102,22 +146,33 @@ npm run build     # vérifie la compilation TypeScript du projet complet
 
 ```
 Flotte-taxi/
-├── backend/    → API Spring Boot (Maven) : /src/main/java/com/example/taxifleet/...
-│                 config · controller/rest · dto · entity · repository · service
-│                 exception · mapper · security · util
-├── frontend/   → Application Angular (Material, standalone, lot 5 : socle + dashboard)
-├── docs/       → conception, documentation API
-└── README.md
+├── Flotte-taxi.code-workspace   → workspace VS Code (racine + backend + frontend + docs)
+├── docker-compose.yml           → pile complète (PostgreSQL + API + Angular/nginx)
+├── backend/
+│   ├── Dockerfile               → image de production multi-étapes (Maven → JRE 17)
+│   └── src/main/java/com/example/taxifleet/
+│       ├── config/              → OpenAPI, CORS…
+│       ├── controller/rest/     → contrôleurs REST
+│       ├── dto/                 → request / response (records)
+│       ├── entity/              → JPA + enums (RideStatus, DriverStatus…)
+│       ├── exception/           → exceptions métier + GlobalExceptionHandler
+│       ├── mapper/              → entité → DTO
+│       ├── repository/          → Spring Data JPA (+ agrégats SQL)
+│       ├── security/            → SecurityFilterChain, JWT, filtres
+│       ├── service/ (+ impl/)   → règles métier (Ride, Assignment, Statistics…)
+│       └── util/                → CurrentUser…
+│   └── src/main/resources/
+│       ├── application.yml      → profil PG (défaut) + profil dev (H2)
+│       └── db/migration/        → V1__schema.sql · V2__demo_data.sql
+├── frontend/
+│   ├── Dockerfile · nginx.conf → build Angular + nginx (proxy /api)
+│   └── src/app/
+│       ├── core/                → modèles, AuthService, intercepteurs JWT/erreurs, guards
+│       ├── layout/              → menu latéral (selon rôle) + barre supérieure
+│       └── pages/               → login · dashboard · rides · drivers · vehicles
+│                                  clients · availability · statistics · settings
+└── docs/CONCEPTION.md           → conception validée (architecture, modèle, écrans)
 ```
-
----
-
-## Route de l'API
-
-Toutes les routes commencent par **`/api/v1`** (voir Swagger pour le détail) :
-
-- `POST /api/v1/auth/login` · `POST /api/v1/auth/refresh` · `POST /api/v1/auth/logout`
-- `GET|POST /api/v1/users` · `PATCH /api/v1/users/{id}` (ADMIN)
 
 ---
 
@@ -131,4 +186,30 @@ Toutes les routes commencent par **`/api/v1`** (voir Swagger pour le détail) :
 | 4 | Statistiques, revenus, disponibilité & paramètres admin | ✅ |
 | 5 | Frontend Angular : socle, connexion, layout, dashboard, graphiques | ✅ |
 | 6 | Frontend features : courses, CRUD, disponibilité, statistiques, réglages | ✅ |
-| 7 | Docker Compose, README final, données démo, livraison | ⏳ |
+| 7 | Livraison : Docker Compose, README final, vérifications | ✅ |
+
+---
+
+## Choix techniques
+
+- **Java 17** (demandé explicitement), Spring Boot **4.2**, **pas de Lombok**
+  (getters/setters explicites pour la lisibilité pédagogique).
+- **Pas de génération de code** : chaque fichier est lisible tel quel dans VS Code.
+- Toute la **logique métier côté serveur** : montants, commissions, scores, droits,
+  filtrage des courses USER — le navigateur n'est qu'une vitrine.
+- `BigDecimal` + `NUMERIC(19,2)` pour l'argent ; arrondi **HALF_UP** à 2 décimales.
+- Archivage **logique** (`archived`) pour chauffeurs/véhicules ; clients → `INACTIF`.
+- Interfaces **100 % en français**, commentaires utiles, noms explicites.
+
+---
+
+## Dépannage
+
+| Symptôme | Cause / solution |
+|---|---|
+| « Serveur injoignable » dans l'interface | Le backend (8080) n'est pas lancé — voir Terminal 1 |
+| Erreur de port au démarrage du backend | Un autre service occupe 8080 : arrêtez-le |
+| `mvn` introuvable | Installer Maven ou utiliser VS Code (Extension Pack for Java) |
+| `ng: command not found` | `npm install` dans `frontend/` puis `npm start` |
+| Les données semblent « réinitialisées » | Normal en profil `dev` : H2 est en mémoire, tout repart de V1+V2 |
+| Compilation du frontend en erreur de types | `npx ng build` dans `frontend/` pour afficher le détail |
