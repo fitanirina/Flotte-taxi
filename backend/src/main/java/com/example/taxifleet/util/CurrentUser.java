@@ -24,4 +24,14 @@ public final class CurrentUser {
         }
         return name;
     }
+
+    /** Vrai si l'utilisateur connecté possède le rôle donné (ex. "USER"). */
+    public static boolean hasRole(String role) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || authentication.getAuthorities() == null) {
+            return false;
+        }
+        return authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_" + role));
+    }
 }
