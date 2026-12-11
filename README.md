@@ -60,11 +60,40 @@ Les migrations **Flyway** (`V1__schema.sql`, `V2__demo_data.sql`) s'exécutent a
 
 ---
 
+## Démarrage rapide (frontend)
+
+```bash
+cd frontend
+npm install
+npm start        # → http://localhost:4200 (proxy /api vers localhost:8080)
+```
+
+> Lancez d'abord le backend (port 8080) : le proxy `/api` du serveur de
+> développement transmet les requêtes. Sans backend, l'application affiche
+> « Serveur injoignable ».
+
+**Session complète (deux terminaux) :**
+
+1. `cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=dev`
+2. `cd frontend && npm start`
+3. Ouvrir <http://localhost:4200> → connexion avec `admin` / `admin123`.
+
+**Dans VS Code** : ouvrir le workspace `Flotte-taxi.code-workspace`
+(racine + backend + frontend + docs).
+
+---
+
 ## Tests
 
 ```bash
 cd backend
 mvn test          # tests d'intégration (connexion, rôles 401/403/404, validation)
+```
+
+```bash
+cd frontend
+npm test          # tests unitaires (Vitest)
+npm run build     # vérifie la compilation TypeScript du projet complet
 ```
 
 ---
@@ -76,7 +105,7 @@ Flotte-taxi/
 ├── backend/    → API Spring Boot (Maven) : /src/main/java/com/example/taxifleet/...
 │                 config · controller/rest · dto · entity · repository · service
 │                 exception · mapper · security · util
-├── frontend/   → Application Angular (créée au lot suivant)
+├── frontend/   → Application Angular (Material, standalone, lot 5 : socle + dashboard)
 ├── docs/       → conception, documentation API
 └── README.md
 ```
@@ -100,4 +129,6 @@ Toutes les routes commencent par **`/api/v1`** (voir Swagger pour le détail) :
 | 2 | Modules CRUD : chauffeurs, véhicules, clients (recherche, filtres, historique) | ✅ |
 | 3 | Courses & attribution automatique (éligibilité, score, dérogations, transactions) | ✅ |
 | 4 | Statistiques, revenus, disponibilité & paramètres admin | ✅ |
-| 5–7 | Frontend Angular (socle → features → livraison) | ⏳ |
+| 5 | Frontend Angular : socle, connexion, layout, dashboard, graphiques | ✅ |
+| 6 | Frontend features : courses, CRUD, disponibilité, statistiques, réglages | ⏳ |
+| 7 | Docker Compose, README final, données démo, livraison | ⏳ |

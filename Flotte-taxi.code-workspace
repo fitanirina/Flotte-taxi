@@ -1,0 +1,24 @@
+{
+  "folders": [
+    { "path": ".", "name": "racine" },
+    { "path": "backend", "name": "backend-spring" },
+    { "path": "frontend", "name": "frontend-angular" },
+    { "path": "docs", "name": "documentation" }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/target": true
+    },
+    "editor.tabSize": 2,
+    "typescript.preferences.importModuleSpecifier": "relative"
+  },
+  "extensions": {
+    "recommendations": [
+      "vscjava.vscode-spring-boot-dashboard",
+      "angular.ng-template",
+      "dbaeumer.vscode-eslint",
+      "esbenp.prettier-vscode"
+    ]
+  }
+}

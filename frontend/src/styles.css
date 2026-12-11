@@ -1,0 +1,21 @@
+/* Styles globaux de l'application */
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: #f5f6fa;
+  color: #212121;
+}
+
+/* Cartes et tableaux lisibles partout */
+mat-card {
+  border-radius: 10px !important;
+}
+
+table {
+  width: 100%;
+}

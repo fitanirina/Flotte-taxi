@@ -1,0 +1,163 @@
+<h1 class="page-title">Tableau de bord</h1>
+
+@if (loadingStats()) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+@if (statsDenied()) {
+  <p class="info-banner">
+    <mat-icon>info</mat-icon>
+    Les statistiques sont réservées aux rôles Manager et Administrateur.
+    Les disponibilités restent visibles ci-dessous.
+  </p>
+}
+
+<!-- Indicateurs clés -->
+<div class="kpi-grid">
+  <mat-card class="kpi-card">
+    <mat-card-content>
+      <div class="kpi-icon revenue"><mat-icon>payments</mat-icon></div>
+      <div class="kpi-value">{{ totalRevenueLabel() }}</div>
+      <div class="kpi-label">Chiffre d'affaires (courses terminées)</div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="kpi-card">
+    <mat-card-content>
+      <div class="kpi-icon rides"><mat-icon>local_taxi</mat-icon></div>
+      <div class="kpi-value">{{ completedCount() }}</div>
+      <div class="kpi-label">Courses terminées</div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="kpi-card">
+    <mat-card-content>
+      <div class="kpi-icon cancel"><mat-icon>cancel</mat-icon></div>
+      <div class="kpi-value">{{ cancellationLabel() }}</div>
+      <div class="kpi-label">Taux d'annulation</div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="kpi-card">
+    <mat-card-content>
+      <div class="kpi-icon usage"><mat-icon>speed</mat-icon></div>
+      <div class="kpi-value">{{ utilizationLabel() }}</div>
+      <div class="kpi-label">Taux d'utilisation de la flotte</div>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<!-- Graphiques -->
+@if (canSeeStats()) {
+  <div class="chart-grid">
+    <mat-card class="chart-card wide">
+      <mat-card-header>
+        <mat-card-title>Activité jour par jour</mat-card-title>
+        <mat-card-subtitle>Chiffre d'affaires et nombre de courses</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container">
+          <canvas
+            baseChart
+            type="bar"
+            [data]="dailyChart()"
+            [options]="dailyOptions"
+          ></canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="chart-card">
+      <mat-card-header>
+        <mat-card-title>Statuts des courses</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container">
+          <canvas baseChart type="doughnut" [data]="statusChart()"></canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="chart-card">
+      <mat-card-header>
+        <mat-card-title>Top chauffeurs</mat-card-title>
+        <mat-card-subtitle>Par chiffre d'affaires</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container">
+          <canvas
+            baseChart
+            type="bar"
+            [data]="topDriversChart()"
+            [options]="topDriversOptions"
+          ></canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+}
+
+<!-- Disponibilités -->
+<div class="list-grid">
+  <mat-card class="list-card">
+    <mat-card-header>
+      <mat-card-title>Chauffeurs disponibles</mat-card-title>
+      <mat-card-subtitle>Mis à jour automatiquement</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Permis</th>
+            <th>Dernière course</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (driver of availableDrivers(); track driver.id) {
+            <tr>
+              <td>{{ driver.name }}</td>
+              <td>{{ driver.licenseNumber }}</td>
+              <td>{{ formatDateTime(driver.lastRideAt) }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3" class="empty">Aucun chauffeur disponible</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="list-card">
+    <mat-card-header>
+      <mat-card-title>Véhicules disponibles</mat-card-title>
+      <mat-card-subtitle>Mis à jour automatiquement</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Immatriculation</th>
+            <th>Véhicule</th>
+            <th>Kilométrage</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (vehicle of availableVehicles(); track vehicle.id) {
+            <tr>
+              <td>{{ vehicle.registrationPlate }}</td>
+              <td>{{ vehicle.brand }} {{ vehicle.model }}</td>
+              <td>{{ vehicle.mileage ?? '—' }} km</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3" class="empty">Aucun véhicule disponible</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </mat-card-content>
+  </mat-card>
+</div>

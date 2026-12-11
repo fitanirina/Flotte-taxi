@@ -1,0 +1,38 @@
+<mat-sidenav-container class="app-container">
+  <mat-sidenav class="app-sidenav" mode="side" opened>
+    <div class="brand">
+      <mat-icon>local_taxi</mat-icon>
+      <span>Flotte Taxi</span>
+    </div>
+    <mat-nav-list>
+      @for (item of visibleItems(); track item.link) {
+        <a
+          mat-list-item
+          [routerLink]="item.link"
+          routerLinkActive="active-link"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="app-content">
+    <mat-toolbar color="primary" class="app-toolbar">
+      <span class="toolbar-title">Gestion de flotte de taxis</span>
+      <span class="spacer"></span>
+      <span class="user-info">
+        <span class="user-name">{{ displayName() }}</span>
+        <span class="role-badge">{{ roleLabel() }}</span>
+      </span>
+      <button mat-icon-button type="button" title="Se déconnecter" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </mat-toolbar>
+
+    <main class="page">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
