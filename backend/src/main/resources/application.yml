@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: taxi-fleet-api
+
+  # --- PostgreSQL (profil par défaut, cible de production) ---
+  datasource:
+    url: jdbc:postgresql://localhost:5432/taxifleet
+    username: taxi
+    password: taxi
+
+  jpa:
+    hibernate:
+      # Le schéma est géré par Flyway : Hibernate ne fait que le valider
+      ddl-auto: validate
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+
+server:
+  port: 8080
+
+# --- Paramètres de l'application ---
+app:
+  security:
+    jwt:
+      # Clé secrète HMAC (minimum 32 caractères) — à changer en production
+      secret: "flotte-taxi-jwt-secret-2026-cle-secrete-tres-longue!!"
+      access-ttl-minutes: 30
+      refresh-ttl-days: 7
+  cors:
+    # Origines autorisées à appeler l'API (Angular en développement)
+    allowed-origins: "http://localhost:4200"
+
+# --- Documentation Swagger ---
+springdoc:
+  swagger-ui:
+    path: /swagger-ui/index.html
+
+logging:
+  level:
+    com.example.taxifleet: INFO
+
+---
+# =====================================================================
+# Profil "dev" : base H2 en mémoire — aucun Docker ni PostgreSQL requis.
+# Lancement : ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+# =====================================================================
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: "jdbc:h2:mem:taxifleet;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1"
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""

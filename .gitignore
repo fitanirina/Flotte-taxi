@@ -1,0 +1,23 @@
+# --- Java / Maven ---
+backend/target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# --- Angular / Node ---
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+npm-debug.log*
+
+# --- IDE / VS Code ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.iml
+
+# --- Divers ---
+.DS_Store
+*.log
+.env
