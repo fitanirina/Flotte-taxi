@@ -1,0 +1,110 @@
+<div class="page-header">
+  <h1>Véhicules</h1>
+  <a mat-flat-button color="primary" routerLink="/vehicles/new">
+    <mat-icon>add</mat-icon>
+    Nouveau véhicule
+  </a>
+</div>
+
+<div class="filters">
+  <mat-form-field appearance="outline" class="grow">
+    <mat-label>Recherche (immatriculation, marque, modèle)</mat-label>
+    <input matInput name="q" [(ngModel)]="q" (keyup.enter)="search()" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Statut</mat-label>
+    <mat-select name="status" [(ngModel)]="status">
+      <mat-option value="">Tous</mat-option>
+      @for (opt of statusOptions; track opt.value) {
+        <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-slide-toggle name="archived" [(ngModel)]="archived" (change)="search()">
+    Afficher les archivés
+  </mat-slide-toggle>
+
+  <button mat-stroked-button color="primary" (click)="search()">
+    <mat-icon>search</mat-icon>
+    Rechercher
+  </button>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Immatriculation</th>
+        <th>Véhicule</th>
+        <th>Année</th>
+        <th>Places</th>
+        <th>Kilométrage</th>
+        <th>Mise en service</th>
+        <th>Statut</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (vehicle of vehicles(); track vehicle.id) {
+        <tr>
+          <td class="mono">
+            {{ vehicle.plateNumber }}
+            @if (vehicle.archived) {
+              <span class="chip chip-ARCHIVED">archivé</span>
+            }
+          </td>
+          <td>{{ vehicle.brand }} {{ vehicle.model }}</td>
+          <td>{{ vehicle.modelYear }}</td>
+          <td>{{ vehicle.capacity }}</td>
+          <td>{{ vehicle.mileage ?? 0 }} km</td>
+          <td>{{ formatDate(vehicle.inServiceDate) }}</td>
+          <td>
+            <mat-form-field appearance="outline" class="status-select">
+              <mat-select
+                [ngModel]="vehicle.status"
+                (ngModelChange)="changeStatus(vehicle, $event)"
+                [disabled]="vehicle.archived"
+              >
+                @for (opt of statusOptions; track opt.value) {
+                  <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </td>
+          <td class="actions">
+            <button mat-icon-button (click)="showHistory(vehicle)" title="Historique">
+              <mat-icon>history</mat-icon>
+            </button>
+            <a mat-icon-button [routerLink]="['/vehicles', vehicle.id, 'edit']" title="Modifier">
+              <mat-icon>edit</mat-icon>
+            </a>
+            @if (vehicle.archived) {
+              <button mat-icon-button (click)="restore(vehicle)" title="Restaurer">
+                <mat-icon>restore</mat-icon>
+              </button>
+            } @else {
+              <button mat-icon-button (click)="archive(vehicle)" title="Archiver">
+                <mat-icon>archive</mat-icon>
+              </button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="8" class="empty">Aucun véhicule trouvé</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<mat-paginator
+  [length]="total()"
+  [pageIndex]="page()"
+  [pageSize]="size"
+  [pageSizeOptions]="[10, 20, 50]"
+  (page)="onPage($event)"
+  showFirstLastButtons
+></mat-paginator>

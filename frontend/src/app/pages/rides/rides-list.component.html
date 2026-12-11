@@ -1,0 +1,97 @@
+<div class="page-header">
+  <h1> Courses </h1>
+  <a mat-flat-button color="primary" routerLink="/rides/new">
+    <mat-icon>add</mat-icon>
+    Nouvelle course
+  </a>
+</div>
+
+<!-- Filtres -->
+<div class="filters">
+  <mat-form-field appearance="outline" class="grow">
+    <mat-label>Recherche (référence, départ, destination)</mat-label>
+    <input matInput name="q" [(ngModel)]="q" (keyup.enter)="search()" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Statut</mat-label>
+    <mat-select name="status" [(ngModel)]="status">
+      <mat-option value="">Tous</mat-option>
+      @for (opt of statusOptions; track opt.value) {
+        <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Du</mat-label>
+    <input matInput type="datetime-local" name="from" [(ngModel)]="from" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Au</mat-label>
+    <input matInput type="datetime-local" name="to" [(ngModel)]="to" />
+  </mat-form-field>
+
+  <button mat-stroked-button color="primary" (click)="search()">
+    <mat-icon>search</mat-icon>
+    Rechercher
+  </button>
+</div>
+
+<!-- Liste -->
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Référence</th>
+        <th>Client</th>
+        <th>Trajet</th>
+        <th>Prévue le</th>
+        <th>Chauffeur</th>
+        <th>Statut</th>
+        <th>Montant</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (ride of rides(); track ride.id) {
+        <tr class="row-link" [routerLink]="['/rides', ride.id]">
+          <td class="mono">{{ ride.reference }}</td>
+          <td>{{ ride.client.firstName }} {{ ride.client.lastName }}</td>
+          <td class="trajet">
+            {{ ride.departureAddress }} → {{ ride.destinationAddress }}
+          </td>
+          <td>{{ formatDateTime(ride.scheduledAt) }}</td>
+          <td>
+            @if (ride.driver) {
+              {{ ride.driver.firstName }} {{ ride.driver.lastName }}
+            } @else {
+              <span class="muted">Non assignée</span>
+            }
+          </td>
+          <td>
+            <span [class]="statusClass(ride.status)">{{ statusLabel(ride.status) }}</span>
+          </td>
+          <td>{{ formatMga(ride.finalFare ?? ride.estimatedFare) }}</td>
+          <td>
+            <mat-icon class="chevron">chevron_right</mat-icon>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="8" class="empty">Aucune course trouvée</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<mat-paginator
+  [length]="total()"
+  [pageIndex]="page()"
+  [pageSize]="size"
+  [pageSizeOptions]="[10, 20, 50]"
+  (page)="onPage($event)"
+  showFirstLastButtons
+></mat-paginator>

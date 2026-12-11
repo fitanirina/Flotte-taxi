@@ -1,0 +1,100 @@
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.filters {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filters .grow {
+  flex: 2;
+  min-width: 260px;
+}
+
+.filters mat-form-field {
+  flex: 1;
+  min-width: 160px;
+}
+
+.table-wrap {
+  background: #fff;
+  border-radius: 10px;
+  overflow: auto;
+  margin-top: 16px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 12px;
+  color: #757575;
+  font-weight: 500;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.data-table td {
+  padding: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.row-link {
+  cursor: pointer;
+}
+
+.row-link:hover {
+  background: #f5f6ff;
+}
+
+.mono {
+  font-family: monospace;
+}
+
+.trajet {
+  max-width: 280px;
+}
+
+.muted {
+  color: #9e9e9e;
+}
+
+.chevron {
+  color: #9e9e9e;
+}
+
+.empty {
+  text-align: center;
+  color: #9e9e9e;
+  padding: 32px !important;
+}
+
+/* Pastilles de statut de course */
+.chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.chip-EN_ATTENTE { background: #fff3e0; color: #e65100; }
+.chip-ASSIGNEE { background: #e3f2fd; color: #0d47a1; }
+.chip-EN_COURS { background: #e0f7fa; color: #00695c; }
+.chip-TERMINEE { background: #e8f5e9; color: #1b5e20; }
+.chip-ANNULEE { background: #ffebee; color: #b71c1c; }

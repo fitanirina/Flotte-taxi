@@ -1,0 +1,314 @@
+@if (ride; as r) {
+  <div class="page-header">
+    <div class="header-left">
+      <a mat-icon-button routerLink="/rides" title="Retour">
+        <mat-icon>arrow_back</mat-icon>
+      </a>
+      <h1>{{ r.reference }}</h1>
+      <span [class]="statusClass()">{{ statusLabel() }}</span>
+    </div>
+
+    @if (canDispatch) {
+      <div class="header-actions">
+        @if (r.status === 'EN_ATTENTE') {
+          <button mat-stroked-button color="primary" (click)="toggleCandidates()">
+            <mat-icon>group</mat-icon>
+            Attribuer une course
+          </button>
+        }
+        @if (r.status === 'ASSIGNEE') {
+          <button mat-flat-button color="primary" (click)="start()" [disabled]="saving()">
+            <mat-icon>play_arrow</mat-icon>
+            Démarrer la course
+          </button>
+        }
+        @if (r.status === 'EN_COURS') {
+          <button mat-flat-button color="primary" (click)="showComplete.set(!showComplete())">
+            <mat-icon>flag</mat-icon>
+            Terminer la course
+          </button>
+        }
+        @if (r.status === 'EN_ATTENTE' || r.status === 'ASSIGNEE') {
+          <button mat-stroked-button color="warn" (click)="showCancel.set(!showCancel())">
+            <mat-icon>cancel</mat-icon>
+            Annuler
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Panneau : candidats à l'attribution -->
+  @if (showCandidates()) {
+    <mat-card class="panel">
+      <mat-card-header>
+        <mat-card-title>Candidats éligibles (classés par score)</mat-card-title>
+        <mat-card-subtitle>
+          Éligibilité : permis valide, véhicule adapté, aucun chevauchement.
+          Choisir un autre que le rang 1 demande un motif de dérogation.
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Rang</th>
+              <th>Score</th>
+              <th>Chauffeur</th>
+              <th>Véhicule</th>
+              <th>Explication</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of candidates(); track c.rank) {
+              <tr>
+                <td>
+                  <strong>{{ c.rank }}</strong>
+                  @if (c.rank === 1) {
+                    <span class="best">meilleur</span>
+                  }
+                </td>
+                <td>{{ c.score }}</td>
+                <td>{{ c.driver.firstName }} {{ c.driver.lastName }}</td>
+                <td>
+                  @if (c.vehicle) {
+                    {{ c.vehicle.plateNumber }} ({{ c.vehicle.capacity }} pl.)
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="explain">{{ c.explanation }}</td>
+                <td>
+                  <button
+                    mat-stroked-button
+                    color="primary"
+                    (click)="selectCandidate(c)"
+                    [disabled]="saving()"
+                  >
+                    Attribuer
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty">
+                  Aucun chauffeur éligible pour le moment (permis, véhicule ou
+                  chevauchement).
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (pendingOverride()) {
+          <div class="override-box">
+            <mat-form-field appearance="outline" class="grow">
+              <mat-label>Motif de dérogation (obligatoire — choix différent du rang 1)</mat-label>
+              <input
+                matInput
+                name="overrideReason"
+                [(ngModel)]="overrideReason"
+                maxlength="300"
+              />
+            </mat-form-field>
+            <div class="override-actions">
+              <button
+                mat-flat-button
+                color="primary"
+                (click)="confirmOverride()"
+                [disabled]="!overrideReason.trim() || saving()"
+              >
+                Confirmer l'attribution
+              </button>
+              <button mat-stroked-button (click)="cancelOverride()">Annuler</button>
+            </div>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Panneau : achèvement -->
+  @if (showComplete()) {
+    <mat-card class="panel">
+      <mat-card-header>
+        <mat-card-title>Terminer la course</mat-card-title>
+        <mat-card-subtitle>
+          La commission et le revenu du chauffeur sont recalculés côté serveur
+          d'après les paramètres financiers.
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="inline-form">
+          <mat-form-field appearance="outline">
+            <mat-label>Montant final payé par le client (MGA) *</mat-label>
+            <input matInput type="number" min="0" name="completeFare" [(ngModel)]="completeFare" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Suppléments inclus (MGA)</mat-label>
+            <input matInput type="number" min="0" name="completeSupplement" [(ngModel)]="completeSupplement" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Remises déduites (MGA)</mat-label>
+            <input matInput type="number" min="0" name="completeDiscount" [(ngModel)]="completeDiscount" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Distance réelle (km)</mat-label>
+            <input matInput type="number" min="0" step="0.1" name="completeDistance" [(ngModel)]="completeDistance" />
+          </mat-form-field>
+          <div class="override-actions">
+            <button
+              mat-flat-button
+              color="primary"
+              (click)="complete()"
+              [disabled]="completeFare === null || saving()"
+            >
+              Valider l'achèvement
+            </button>
+            <button mat-stroked-button (click)="showComplete.set(false)">Fermer</button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Panneau : annulation -->
+  @if (showCancel()) {
+    <mat-card class="panel danger">
+      <mat-card-header>
+        <mat-card-title>Annuler la course</mat-card-title>
+        <mat-card-subtitle>Le motif est obligatoire et tracé.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="inline-form">
+          <mat-form-field appearance="outline" class="grow">
+            <mat-label>Motif d'annulation *</mat-label>
+            <input
+              matInput
+              name="cancelReason"
+              [(ngModel)]="cancelReason"
+              maxlength="300"
+            />
+          </mat-form-field>
+          <div class="override-actions">
+            <button
+              mat-flat-button
+              color="warn"
+              (click)="cancel()"
+              [disabled]="!cancelReason.trim() || saving()"
+            >
+              Confirmer l'annulation
+            </button>
+            <button mat-stroked-button (click)="showCancel.set(false)">Fermer</button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Informations -->
+  <div class="info-grid">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Course</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <dl class="details">
+          <dt>Client</dt>
+          <dd>
+            {{ r.client.companyName || r.client.firstName + ' ' + r.client.lastName }}
+            — {{ r.client.phone }}
+          </dd>
+          <dt>Trajet</dt>
+          <dd>{{ r.departureAddress }} → {{ r.destinationAddress }}</dd>
+          <dt>Prévue le</dt>
+          <dd>{{ formatDateTime(r.scheduledAt) }}</dd>
+          <dt>Passagers</dt>
+          <dd>{{ r.passengers }}</dd>
+          <dt>Distance estimée</dt>
+          <dd>{{ r.estimatedDistanceKm !== null ? r.estimatedDistanceKm + ' km' : '—' }}</dd>
+          @if (r.cancellationReason) {
+            <dt>Motif d'annulation</dt>
+            <dd class="danger-text">{{ r.cancellationReason }}</dd>
+          }
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Affectation</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <dl class="details">
+          <dt>Chauffeur</dt>
+          <dd>
+            @if (r.driver) {
+              {{ r.driver.firstName }} {{ r.driver.lastName }} — permis
+              {{ r.driver.licenseNumber }}
+            } @else {
+              <span class="muted">Non assignée</span>
+            }
+          </dd>
+          <dt>Véhicule</dt>
+          <dd>
+            @if (r.vehicle) {
+              {{ r.vehicle.plateNumber }} — {{ r.vehicle.brand }} {{ r.vehicle.model }}
+            } @else {
+              <span class="muted">—</span>
+            }
+          </dd>
+          <dt>Assignée le</dt>
+          <dd>{{ formatDateTime(r.assignedAt) }}</dd>
+          <dt>Démarrée le</dt>
+          <dd>{{ formatDateTime(r.startedAt) }}</dd>
+          <dt>Terminée le</dt>
+          <dd>{{ formatDateTime(r.finishedAt) }}</dd>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Montants</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <dl class="details">
+          <dt>Tarif estimé</dt>
+          <dd>{{ formatMga(r.estimatedFare) }}</dd>
+          <dt>Tarif final (net client)</dt>
+          <dd class="strong">{{ formatMga(r.finalFare) }}</dd>
+          <dt>Commission</dt>
+          <dd>{{ formatMga(r.commissionAmount) }}</dd>
+          <dt>Revenu chauffeur</dt>
+          <dd>{{ formatMga(r.driverIncome) }}</dd>
+          <dt>Distance réelle</dt>
+          <dd>{{ r.actualDistanceKm !== null ? r.actualDistanceKm + ' km' : '—' }}</dd>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Historique -->
+  <mat-card class="panel">
+    <mat-card-header>
+      <mat-card-title>Historique des statuts</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <ol class="timeline">
+        @for (h of history; track h.id) {
+          <li>
+            <span class="tl-time">{{ formatDateTime(h.changedAt) }}</span>
+            <span class="tl-status">
+              {{ h.previousStatus ? statusText(h.previousStatus) + ' → ' : '' }}
+              {{ statusText(h.newStatus) }}
+            </span>
+            <span class="tl-note">{{ h.note }}</span>
+            <span class="tl-by">par {{ h.changedBy }}</span>
+          </li>
+        }
+      </ol>
+    </mat-card-content>
+  </mat-card>
+}

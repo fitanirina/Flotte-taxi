@@ -1,0 +1,71 @@
+// Libellés français et formatage partagés par toutes les pages.
+
+/** Statuts de course. */
+export const RIDE_STATUS_LABELS: Record<string, string> = {
+  EN_ATTENTE: 'En attente',
+  ASSIGNEE: 'Assignée',
+  EN_COURS: 'En cours',
+  TERMINEE: 'Terminée',
+  ANNULEE: 'Annulée',
+};
+
+/** Statuts de chauffeur. */
+export const DRIVER_STATUS_LABELS: Record<string, string> = {
+  DISPONIBLE: 'Disponible',
+  EN_COURSE: 'En course',
+  EN_PAUSE: 'En pause',
+  INDISPONIBLE: 'Indisponible',
+  SUSPENDU: 'Suspendu',
+};
+
+/** Statuts de véhicule. */
+export const VEHICLE_STATUS_LABELS: Record<string, string> = {
+  DISPONIBLE: 'Disponible',
+  EN_COURSE: 'En course',
+  MAINTENANCE: 'En maintenance',
+  HORS_SERVICE: 'Hors service',
+};
+
+/** Statuts de client. */
+export const CLIENT_STATUS_LABELS: Record<string, string> = {
+  ACTIF: 'Actif',
+  INACTIF: 'Inactif',
+};
+
+/** Options de filtre de validité du permis. */
+export const LICENSE_FILTERS = [
+  { value: '', label: 'Tous les permis' },
+  { value: 'VALID', label: 'Valides' },
+  { value: 'EXPIRING_SOON', label: 'Expirent bientôt' },
+  { value: 'EXPIRED', label: 'Expirés' },
+];
+
+/** Montant en ariary : « 20 000 Ar ». */
+export function formatMga(value: number | null | undefined): string {
+  if (value === null || value === undefined) {
+    return '—';
+  }
+  return `${new Intl.NumberFormat('fr-FR').format(value)} Ar`;
+}
+
+/** Date ISO → date FR courte (jj/mm/aaaa). */
+export function formatDate(iso: string | null | undefined): string {
+  if (!iso) {
+    return '—';
+  }
+  return new Date(iso).toLocaleDateString('fr-FR');
+}
+
+/** Date ISO → date et heure FR. */
+export function formatDateTime(iso: string | null | undefined): string {
+  if (!iso) {
+    return '—';
+  }
+  return new Date(iso).toLocaleString('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}

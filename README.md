@@ -130,5 +130,5 @@ Toutes les routes commencent par **`/api/v1`** (voir Swagger pour le détail) :
 | 3 | Courses & attribution automatique (éligibilité, score, dérogations, transactions) | ✅ |
 | 4 | Statistiques, revenus, disponibilité & paramètres admin | ✅ |
 | 5 | Frontend Angular : socle, connexion, layout, dashboard, graphiques | ✅ |
-| 6 | Frontend features : courses, CRUD, disponibilité, statistiques, réglages | ⏳ |
+| 6 | Frontend features : courses, CRUD, disponibilité, statistiques, réglages | ✅ |
 | 7 | Docker Compose, README final, données démo, livraison | ⏳ |

@@ -1,0 +1,124 @@
+<div class="page-header">
+  <h1>Chauffeurs</h1>
+  <a mat-flat-button color="primary" routerLink="/drivers/new">
+    <mat-icon>add</mat-icon>
+    Nouveau chauffeur
+  </a>
+</div>
+
+<div class="filters">
+  <mat-form-field appearance="outline" class="grow">
+    <mat-label>Recherche (nom, téléphone, permis)</mat-label>
+    <input matInput name="q" [(ngModel)]="q" (keyup.enter)="search()" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Statut</mat-label>
+    <mat-select name="status" [(ngModel)]="status">
+      <mat-option value="">Tous</mat-option>
+      @for (opt of statusOptions; track opt.value) {
+        <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Permis</mat-label>
+    <mat-select name="license" [(ngModel)]="license">
+      @for (opt of licenseOptions; track opt.value) {
+        <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-slide-toggle name="archived" [(ngModel)]="archived" (change)="search()">
+    Afficher les archivés
+  </mat-slide-toggle>
+
+  <button mat-stroked-button color="primary" (click)="search()">
+    <mat-icon>search</mat-icon>
+    Rechercher
+  </button>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Téléphone</th>
+        <th>Permis</th>
+        <th>Expire le</th>
+        <th>Véhicule</th>
+        <th>Statut</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (driver of drivers(); track driver.id) {
+        <tr>
+          <td>
+            <a [routerLink]="['/drivers', driver.id, 'edit']" class="link">
+              {{ driver.firstName }} {{ driver.lastName }}
+            </a>
+            @if (driver.archived) {
+              <span class="chip chip-ARCHIVED">archivé</span>
+            }
+          </td>
+          <td>{{ driver.phone }}</td>
+          <td class="mono">{{ driver.licenseNumber }}</td>
+          <td [class.expired]="(driver.licenseExpiryDate ?? '') < today()">
+            {{ formatDate(driver.licenseExpiryDate) }}
+          </td>
+          <td>
+            @if (driver.vehicle) {
+              {{ driver.vehicle.plateNumber }}
+            } @else {
+              <span class="muted">—</span>
+            }
+          </td>
+          <td>
+            <mat-form-field appearance="outline" class="status-select">
+              <mat-select
+                [ngModel]="driver.status"
+                (ngModelChange)="changeStatus(driver, $event)"
+                [disabled]="driver.archived"
+              >
+                @for (opt of statusOptions; track opt.value) {
+                  <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </td>
+          <td class="actions">
+            <a mat-icon-button [routerLink]="['/drivers', driver.id, 'edit']" title="Modifier">
+              <mat-icon>edit</mat-icon>
+            </a>
+            @if (driver.archived) {
+              <button mat-icon-button (click)="restore(driver)" title="Restaurer">
+                <mat-icon>restore</mat-icon>
+              </button>
+            } @else {
+              <button mat-icon-button (click)="archive(driver)" title="Archiver">
+                <mat-icon>archive</mat-icon>
+              </button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="empty">Aucun chauffeur trouvé</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<mat-paginator
+  [length]="total()"
+  [pageIndex]="page()"
+  [pageSize]="size"
+  [pageSizeOptions]="[10, 20, 50]"
+  (page)="onPage($event)"
+  showFirstLastButtons
+></mat-paginator>

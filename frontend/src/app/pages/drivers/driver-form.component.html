@@ -1,0 +1,88 @@
+<div class="page-header">
+  <h1>{{ isEdit ? 'Modifier le chauffeur' : 'Nouveau chauffeur' }}</h1>
+  <a mat-stroked-button routerLink="/drivers">
+    <mat-icon>arrow_back</mat-icon>
+    Retour à la liste
+  </a>
+</div>
+
+@if (loaded()) {
+  <mat-card class="form-card">
+    <mat-card-content>
+      <form class="form-grid" (ngSubmit)="save()">
+        <mat-form-field appearance="outline">
+          <mat-label>Prénom *</mat-label>
+          <input matInput name="firstName" [(ngModel)]="firstName" required maxlength="50" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Nom *</mat-label>
+          <input matInput name="lastName" [(ngModel)]="lastName" required maxlength="50" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Téléphone *</mat-label>
+          <input matInput name="phone" [(ngModel)]="phone" required maxlength="20" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Adresse</mat-label>
+          <input matInput name="address" [(ngModel)]="address" maxlength="200" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Numéro de permis *</mat-label>
+          <input matInput name="licenseNumber" [(ngModel)]="licenseNumber" required maxlength="50" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Expiration du permis *</mat-label>
+          <input matInput type="date" name="licenseExpiryDate" [(ngModel)]="licenseExpiryDate" required />
+        </mat-form-field>
+
+        @if (!isEdit) {
+          <mat-form-field appearance="outline">
+            <mat-label>Date d'embauche *</mat-label>
+            <input matInput type="date" name="hireDate" [(ngModel)]="hireDate" required />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Statut initial</mat-label>
+            <mat-select name="status" [(ngModel)]="status">
+              <mat-option value="DISPONIBLE">Disponible</mat-option>
+              <mat-option value="EN_PAUSE">En pause</mat-option>
+              <mat-option value="INDISPONIBLE">Indisponible</mat-option>
+              <mat-option value="SUSPENDU">Suspendu</mat-option>
+            </mat-select>
+          </mat-form-field>
+        }
+
+        <mat-form-field appearance="outline">
+          <mat-label>Véhicule associé</mat-label>
+          <mat-select name="vehicleId" [(ngModel)]="vehicleId">
+            <mat-option [value]="null">Aucun véhicule</mat-option>
+            @for (vehicle of vehicles(); track vehicle.id) {
+              <mat-option [value]="vehicle.id">
+                {{ vehicle.plateNumber }} — {{ vehicle.brand }} {{ vehicle.model }}
+                ({{ vehicle.capacity }} pl.)
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>URL de la photo</mat-label>
+          <input matInput name="photoUrl" [(ngModel)]="photoUrl" maxlength="300" />
+        </mat-form-field>
+
+        <div class="actions full">
+          <button mat-flat-button color="primary" type="submit" [disabled]="!valid || saving()">
+            <mat-icon>check</mat-icon>
+            {{ isEdit ? 'Enregistrer' : 'Créer le chauffeur' }}
+          </button>
+          <a mat-stroked-button routerLink="/drivers">Annuler</a>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

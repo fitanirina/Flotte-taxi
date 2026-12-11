@@ -1,0 +1,139 @@
+<div class="page-header">
+  <h1>Paramètres</h1>
+</div>
+
+<div class="settings-grid">
+  <!-- Algorithme d'attribution -->
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Algorithme d'attribution</mat-card-title>
+      <mat-card-subtitle>
+        Pondération des critères de score. La somme des poids doit être
+        exactement égale à 1.
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <table class="weights-table">
+        <thead>
+          <tr>
+            <th>Critère</th>
+            <th>Poids (0 → 1)</th>
+            <th>Barre</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (w of weights(); track w.code) {
+            <tr>
+              <td>
+                <strong>{{ w.label }}</strong>
+                <div class="code">{{ w.code }}</div>
+              </td>
+              <td>
+                <mat-form-field appearance="outline" class="weight-field">
+                  <input
+                    matInput
+                    type="number"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    name="w-{{ w.code }}"
+                    [(ngModel)]="w.weight"
+                    (ngModelChange)="touch()"
+                  />
+                </mat-form-field>
+              </td>
+              <td class="bar-cell">
+                <div class="bar">
+                  <div
+                    class="bar-fill"
+                    [style.width.%]="Math.min(100, (w.weight || 0) * 100)"
+                  ></div>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <div class="sum-row" [class.invalid]="!sumValid()">
+        <span>
+          Somme : <strong>{{ weightSum().toFixed(4) }}</strong>
+          — doit être égale à 1
+        </span>
+        @if (sumValid()) {
+          <mat-icon class="ok">check_circle</mat-icon>
+        } @else {
+          <mat-icon class="ko">error</mat-icon>
+        }
+      </div>
+
+      <button
+        mat-flat-button
+        color="primary"
+        (click)="saveScoring()"
+        [disabled]="!sumValid() || savingScoring()"
+      >
+        <mat-icon>save</mat-icon>
+        Enregistrer les poids
+      </button>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Paramètres financiers -->
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Paramètres financiers</mat-card-title>
+      <mat-card-subtitle>
+        Calculés et appliqués côté serveur à chaque achèvement de course.
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <form class="finance-form" (ngSubmit)="saveFinance()">
+        <mat-form-field appearance="outline">
+          <mat-label>Type de commission</mat-label>
+          <mat-select name="commissionType" [(ngModel)]="commissionType">
+            <mat-option value="PERCENTAGE">Pourcentage (%) du tarif final</mat-option>
+            <mat-option value="FIXED">Montant fixe par course</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>
+            {{ commissionType === 'PERCENTAGE' ? 'Valeur (%) — max 100' : 'Valeur (MGA)' }}
+          </mat-label>
+          <input
+            matInput
+            type="number"
+            min="0"
+            [max]="commissionType === 'PERCENTAGE' ? 100 : null"
+            name="commissionValue"
+            [(ngModel)]="commissionValue"
+            required
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Devise</mat-label>
+          <mat-select name="currency" [(ngModel)]="currency">
+            <mat-option value="MGA">MGA — Ariary malgache</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Fuseau horaire</mat-label>
+          <input matInput name="timezone" [(ngModel)]="timezone" readonly />
+        </mat-form-field>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="commissionValue === null || savingFinance()"
+        >
+          <mat-icon>save</mat-icon>
+          Enregistrer les paramètres
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

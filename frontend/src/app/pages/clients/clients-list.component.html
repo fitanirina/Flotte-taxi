@@ -1,0 +1,88 @@
+<div class="page-header">
+  <h1>Clients</h1>
+  <a mat-flat-button color="primary" routerLink="/clients/new">
+    <mat-icon>add</mat-icon>
+    Nouveau client
+  </a>
+</div>
+
+<div class="filters">
+  <mat-form-field appearance="outline" class="grow">
+    <mat-label>Recherche (nom, raison sociale, téléphone, e-mail)</mat-label>
+    <input matInput name="q" [(ngModel)]="q" (keyup.enter)="search()" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Statut</mat-label>
+    <mat-select name="status" [(ngModel)]="status">
+      <mat-option value="">Tous</mat-option>
+      @for (opt of statusOptions; track opt.value) {
+        <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <button mat-stroked-button color="primary" (click)="search()">
+    <mat-icon>search</mat-icon>
+    Rechercher
+  </button>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Nom / raison sociale</th>
+        <th>Téléphone</th>
+        <th>E-mail</th>
+        <th>Adresse</th>
+        <th>Statut</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (client of clients(); track client.id) {
+        <tr>
+          <td>
+            <a [routerLink]="['/clients', client.id, 'edit']" class="link">
+              {{ displayName(client) }}
+            </a>
+          </td>
+          <td>{{ client.phone }}</td>
+          <td>{{ client.email || '—' }}</td>
+          <td>{{ client.address || '—' }}</td>
+          <td>
+            <span [class]="statusClass(client.status)">{{ labels[client.status] }}</span>
+          </td>
+          <td class="actions">
+            <a mat-icon-button [routerLink]="['/clients', client.id, 'edit']" title="Modifier">
+              <mat-icon>edit</mat-icon>
+            </a>
+            @if (client.status === 'ACTIF') {
+              <button mat-icon-button (click)="deactivate(client)" title="Désactiver">
+                <mat-icon>person_off</mat-icon>
+              </button>
+            } @else {
+              <button mat-icon-button (click)="restore(client)" title="Réactiver">
+                <mat-icon>person_check</mat-icon>
+              </button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6" class="empty">Aucun client trouvé</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<mat-paginator
+  [length]="total()"
+  [pageIndex]="page()"
+  [pageSize]="size"
+  [pageSizeOptions]="[10, 20, 50]"
+  (page)="onPage($event)"
+  showFirstLastButtons
+></mat-paginator>

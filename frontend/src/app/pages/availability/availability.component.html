@@ -1,0 +1,91 @@
+<div class="page-header">
+  <div>
+    <h1>Disponibilité de la flotte</h1>
+    <p class="subtitle">
+      Mis à jour le {{ formatDateTime(data()?.generatedAt) }}
+    </p>
+  </div>
+  <button mat-flat-button color="primary" (click)="load()">
+    <mat-icon>refresh</mat-icon>
+    Actualiser
+  </button>
+</div>
+
+<div class="stats-row">
+  <mat-card class="stat"><strong>{{ availableDrivers.length }}</strong> chauffeurs disponibles</mat-card>
+  <mat-card class="stat"><strong>{{ busyDrivers.length }}</strong> chauffeurs en course</mat-card>
+  <mat-card class="stat"><strong>{{ availableVehicles.length }}</strong> véhicules disponibles</mat-card>
+  <mat-card class="stat"><strong>{{ busyVehicles.length }}</strong> véhicules en course</mat-card>
+</div>
+
+<div class="list-grid">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Chauffeurs</mat-card-title>
+      <mat-card-subtitle>{{ data()?.drivers.length ?? 0 }} au total (non archivés)</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Permis</th>
+            <th>Expire le</th>
+            <th>Statut</th>
+            <th>Dernière course</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (driver of data()?.drivers ?? []; track driver.id) {
+            <tr>
+              <td>{{ driver.name }}</td>
+              <td class="mono">{{ driver.licenseNumber }}</td>
+              <td>{{ formatDateTime(driver.licenseExpiryDate) }}</td>
+              <td>
+                <span [class]="'chip chip-' + driver.status">
+                  {{ driverStatusLabels[driver.status] ?? driver.status }}
+                </span>
+              </td>
+              <td>{{ formatDateTime(driver.lastRideAt) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Véhicules</mat-card-title>
+      <mat-card-subtitle>{{ data()?.vehicles.length ?? 0 }} au total (non archivés)</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Immatriculation</th>
+            <th>Véhicule</th>
+            <th>Kilométrage</th>
+            <th>Statut</th>
+            <th>Dernière course</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (vehicle of data()?.vehicles ?? []; track vehicle.id) {
+            <tr>
+              <td class="mono">{{ vehicle.registrationPlate }}</td>
+              <td>{{ vehicle.brand }} {{ vehicle.model }}</td>
+              <td>{{ vehicle.mileage ?? 0 }} km</td>
+              <td>
+                <span [class]="'chip chip-' + vehicle.status">
+                  {{ vehicleStatusLabels[vehicle.status] ?? vehicle.status }}
+                </span>
+              </td>
+              <td>{{ formatDateTime(vehicle.lastRideAt) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </mat-card-content>
+  </mat-card>
+</div>

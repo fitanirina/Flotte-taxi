@@ -58,6 +58,14 @@ export class LayoutComponent {
   /** Menu visible pour l'utilisateur connecté. */
   visibleItems = computed(() => this.items.filter((item) => this.auth.hasAnyRole(item.roles)));
 
+  /** Libellé adapté du menu (« Mes courses » pour un client USER). */
+  labelFor(item: NavItem): string {
+    if (item.link === '/rides' && this.auth.role() === 'USER') {
+      return 'Mes courses';
+    }
+    return item.label;
+  }
+
   /** Libellé français du rôle courant. */
   roleLabel = computed(() => {
     const role = this.auth.role();

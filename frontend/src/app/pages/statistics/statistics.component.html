@@ -1,0 +1,158 @@
+<div class="page-header">
+  <h1>Statistiques</h1>
+</div>
+
+<!-- Période -->
+<div class="period-bar">
+  <mat-form-field appearance="outline">
+    <mat-label>Du</mat-label>
+    <input matInput type="datetime-local" name="from" [(ngModel)]="from" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Au</mat-label>
+    <input matInput type="datetime-local" name="to" [(ngModel)]="to" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Chauffeur (revenus)</mat-label>
+    <mat-select name="driverId" [(ngModel)]="driverId">
+      <mat-option [value]="null">Tous</mat-option>
+      @for (opt of driverOptions; track opt.id) {
+        <mat-option [value]="opt.id">{{ opt.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <button mat-flat-button color="primary" (click)="load()">
+    <mat-icon>filter_list</mat-icon>
+    Appliquer
+  </button>
+</div>
+
+<!-- KPI -->
+<div class="kpi-grid">
+  <mat-card class="kpi">
+    <div class="kpi-value">{{ totalRevenueLabel() }}</div>
+    <div class="kpi-label">Chiffre d'affaires (TERMINEE)</div>
+  </mat-card>
+  <mat-card class="kpi">
+    <div class="kpi-value">{{ totalCommissionLabel() }}</div>
+    <div class="kpi-label">Commissions perçues</div>
+  </mat-card>
+  <mat-card class="kpi">
+    <div class="kpi-value">{{ driverIncomeLabel() }}</div>
+    <div class="kpi-label">Revenus chauffeurs</div>
+  </mat-card>
+  <mat-card class="kpi">
+    <div class="kpi-value">{{ averageLabel() }}</div>
+    <div class="kpi-label">Panier moyen par course</div>
+  </mat-card>
+  <mat-card class="kpi">
+    <div class="kpi-value">{{ cancellationLabel() }}</div>
+    <div class="kpi-label">Taux d'annulation</div>
+  </mat-card>
+  <mat-card class="kpi">
+    <div class="kpi-value">{{ utilizationLabel() }}</div>
+    <div class="kpi-label">Taux d'utilisation de la flotte</div>
+  </mat-card>
+</div>
+
+<!-- Graphiques -->
+<div class="chart-grid">
+  <mat-card class="chart-card wide">
+    <mat-card-header>
+      <mat-card-title>Activité jour par jour</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="chart-container">
+        <canvas baseChart type="bar" [data]="dailyChart()" [options]="dailyOptions"></canvas>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="chart-card">
+    <mat-card-header>
+      <mat-card-title>Répartition des statuts</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="chart-container">
+        <canvas baseChart type="doughnut" [data]="statusChart()"></canvas>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="chart-card">
+    <mat-card-header>
+      <mat-card-title>Top 5 chauffeurs</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="chart-container">
+        <canvas
+          baseChart
+          type="bar"
+          [data]="topDriversChart()"
+          [options]="topDriversOptions"
+        ></canvas>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<!-- Ventilations -->
+<div class="table-grid">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Revenus par chauffeur</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Chauffeur</th>
+            <th>Courses</th>
+            <th>CA</th>
+            <th>Part</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of byDriver(); track row.label) {
+            <tr>
+              <td>{{ row.label }}</td>
+              <td>{{ row.rides }}</td>
+              <td>{{ formatMga(row.revenue) }}</td>
+              <td>{{ row.share.toFixed(1) }} %</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="empty">Aucune course terminée sur la période</td></tr>
+          }
+        </tbody>
+      </table>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Activité par chauffeur</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Chauffeur</th>
+            <th>Courses</th>
+            <th>CA généré</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of ridesByDriver(); track row.id) {
+            <tr>
+              <td>{{ row.name }}</td>
+              <td>{{ row.rides }}</td>
+              <td>{{ formatMga(row.revenue) }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3" class="empty">Aucune activité sur la période</td></tr>
+          }
+        </tbody>
+      </table>
+    </mat-card-content>
+  </mat-card>
+</div>

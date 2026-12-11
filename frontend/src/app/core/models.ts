@@ -113,6 +113,162 @@ export interface FleetResponse {
   utilizationRate: number;
 }
 
+// === Courses ===============================================================
+
+/** Fiche détaillée : course + historique des statuts. */
+export interface RideDetailResponse {
+  ride: RideResponse;
+  history: RideStatusHistoryItem[];
+}
+
+/** Une transition de statut (auteur + date tracés). */
+export interface RideStatusHistoryItem {
+  id: number;
+  previousStatus: string | null;
+  newStatus: string;
+  note: string | null;
+  changedAt: string;
+  changedBy: string;
+}
+
+/** Candidat éligible classé par score décroissant. */
+export interface CandidateResponse {
+  driver: RideDriverSummary;
+  vehicle: RideVehicleSummary | null;
+  score: number;
+  rank: number;
+  explanation: string;
+}
+
+/** Résumé client dans une course. */
+export interface RideClientSummary {
+  id: number;
+  firstName: string;
+  lastName: string;
+  companyName: string | null;
+  phone: string;
+}
+
+/** Résumé chauffeur dans une course. */
+export interface RideDriverSummary {
+  id: number;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  status: string;
+  licenseNumber: string;
+  licenseExpiryDate: string | null;
+}
+
+/** Résumé véhicule dans une course. */
+export interface RideVehicleSummary {
+  id: number;
+  plateNumber: string;
+  brand: string;
+  model: string;
+  capacity: number;
+  status: string;
+}
+
+/** Course renvoyée par l'API. */
+export interface RideResponse {
+  id: number;
+  reference: string;
+  client: RideClientSummary;
+  departureAddress: string;
+  destinationAddress: string;
+  estimatedDistanceKm: number | null;
+  scheduledAt: string;
+  passengers: number;
+  estimatedFare: number | null;
+  finalFare: number | null;
+  supplement: number | null;
+  discount: number | null;
+  commissionAmount: number | null;
+  driverIncome: number | null;
+  actualDistanceKm: number | null;
+  driver: RideDriverSummary | null;
+  vehicle: RideVehicleSummary | null;
+  status: string;
+  cancellationReason: string | null;
+  createdBy: string;
+  createdAt: string;
+  assignedAt: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  cancelledAt: string | null;
+}
+
+/** Page standard de l'API. */
+export interface PageResponse<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+// === Modules CRUD ===========================================================
+
+/** Véhicule résumé dans un chauffeur. */
+export interface DriverVehicleSummary {
+  id: number;
+  plateNumber: string;
+  brand: string;
+  model: string;
+  capacity: number;
+  status: string;
+}
+
+/** Chauffeur renvoyé par l'API. */
+export interface DriverResponse {
+  id: number;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  address: string | null;
+  licenseNumber: string;
+  licenseExpiryDate: string | null;
+  hireDate: string | null;
+  status: string;
+  photoUrl: string | null;
+  archived: boolean;
+  vehicle: DriverVehicleSummary | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Véhicule renvoyé par l'API. */
+export interface VehicleResponse {
+  id: number;
+  plateNumber: string;
+  brand: string;
+  model: string;
+  modelYear: number;
+  capacity: number;
+  mileage: number | null;
+  status: string;
+  inServiceDate: string | null;
+  maintenanceNotes: string | null;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Client renvoyé par l'API. */
+export interface ClientResponse {
+  id: number;
+  firstName: string | null;
+  lastName: string | null;
+  companyName: string | null;
+  phone: string;
+  email: string | null;
+  address: string | null;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // === Disponibilité ==========================================================
 
 /** Chauffeur non archivé (GET /fleet/availability). */
