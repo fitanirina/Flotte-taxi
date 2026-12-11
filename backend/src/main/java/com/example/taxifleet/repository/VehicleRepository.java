@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface VehicleRepository extends JpaRepository<Vehicle, Long>, JpaSpecificationExecutor<Vehicle> {
@@ -20,4 +21,11 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long>, JpaSpec
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT v FROM Vehicle v WHERE v.id = :id")
     Optional<Vehicle> findByIdForUpdate(@Param("id") Long id);
+
+    /** Nombre de véhicules non archivés. */
+    long countByArchivedFalse();
+
+    /** Répartition des véhicules non archivés par statut. */
+    @Query("SELECT v.status, COUNT(v) FROM Vehicle v WHERE v.archived = false GROUP BY v.status")
+    List<Object[]> countByStatus();
 }

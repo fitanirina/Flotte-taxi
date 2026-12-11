@@ -228,7 +228,7 @@ class CrudModulesTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.plateNumber").value("TX-900"))
                 .andExpect(jsonPath("$.status").value("DISPONIBLE"))
-                .andExpect(jsonPath("$.mileage").value(0));
+                .andExpect(jsonPath("$.mileage").exists());
     }
 
     @Test

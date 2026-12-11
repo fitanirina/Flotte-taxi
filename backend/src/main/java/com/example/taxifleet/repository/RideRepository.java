@@ -57,4 +57,63 @@ public interface RideRepository extends JpaRepository<Ride, Long>, JpaSpecificat
                                          @Param("excludedStatus") RideStatus excludedStatus,
                                          @Param("dayStart") LocalDateTime dayStart,
                                          @Param("dayEnd") LocalDateTime dayEnd);
+
+    // --- Agrégats pour les statistiques (revenus / activité / flotte) ------
+
+    /** Lignes des courses terminées dans une période (tous les montants pour les agrégats). */
+    @Query("""
+            SELECT r.finishedAt, r.finalFare, r.commissionAmount, r.driverIncome,
+                   r.driver.id, r.driver.firstName, r.driver.lastName,
+                   r.vehicle.id, r.vehicle.plateNumber
+            FROM Ride r
+            WHERE r.status = :status AND r.finishedAt >= :from AND r.finishedAt < :to""")
+    List<Object[]> finishedRideRows(@Param("status") RideStatus status,
+                                    @Param("from") LocalDateTime from,
+                                    @Param("to") LocalDateTime to);
+
+    /** Répartition des courses par statut sur une période (programmées). */
+    @Query("""
+            SELECT r.status, COUNT(r) FROM Ride r
+            WHERE r.scheduledAt >= :from AND r.scheduledAt < :to
+            GROUP BY r.status""")
+    List<Object[]> countRidesByStatusBetween(@Param("from") LocalDateTime from,
+                                             @Param("to") LocalDateTime to);
+
+    /** Nombre de courses attribuées par chauffeur sur une période (du plus actif au moins actif). */
+    @Query("""
+            SELECT r.driver.id, r.driver.firstName, r.driver.lastName, COUNT(r)
+            FROM Ride r
+            WHERE r.scheduledAt >= :from AND r.scheduledAt < :to AND r.driver IS NOT NULL
+            GROUP BY r.driver.id, r.driver.firstName, r.driver.lastName
+            ORDER BY COUNT(r) DESC""")
+    List<Object[]> countRidesByDriverBetween(@Param("from") LocalDateTime from,
+                                             @Param("to") LocalDateTime to);
+
+    /** Total des courses (programmées) sur une période. */
+    @Query("""
+            SELECT COUNT(r) FROM Ride r
+            WHERE r.scheduledAt >= :from AND r.scheduledAt < :to""")
+    long countRidesBetween(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
+    /** Total des courses ayant un statut donné sur une période (statut programmé). */
+    @Query("""
+            SELECT COUNT(r) FROM Ride r
+            WHERE r.status = :status AND r.scheduledAt >= :from AND r.scheduledAt < :to""")
+    long countRidesWithStatusBetween(@Param("status") RideStatus status,
+                                     @Param("from") LocalDateTime from,
+                                     @Param("to") LocalDateTime to);
+
+    /** Distance réelle parcourue + nombre de courses ayant une distance mesurée. */
+    @Query("""
+            SELECT COALESCE(SUM(r.actualDistanceKm), 0), COUNT(r.actualDistanceKm)
+            FROM Ride r WHERE r.finishedAt >= :from AND r.finishedAt < :to""")
+    List<Object[]> distanceTotalsBetween(@Param("from") LocalDateTime from,
+                                         @Param("to") LocalDateTime to);
+
+    /** Nombre de véhicules différents ayant servi à au moins une course sur la période. */
+    @Query("""
+            SELECT COUNT(DISTINCT r.vehicle.id) FROM Ride r
+            WHERE r.vehicle IS NOT NULL AND r.scheduledAt >= :from AND r.scheduledAt < :to""")
+    long countDistinctVehiclesBetween(@Param("from") LocalDateTime from,
+                                      @Param("to") LocalDateTime to);
 }

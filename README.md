@@ -99,5 +99,5 @@ Toutes les routes commencent par **`/api/v1`** (voir Swagger pour le détail) :
 | 1 | Socle backend : sécurité JWT, migrations, comptes, erreurs, Swagger, tests | ✅ |
 | 2 | Modules CRUD : chauffeurs, véhicules, clients (recherche, filtres, historique) | ✅ |
 | 3 | Courses & attribution automatique (éligibilité, score, dérogations, transactions) | ✅ |
-| 4 | Statistiques & revenus | ⏳ |
+| 4 | Statistiques, revenus, disponibilité & paramètres admin | ✅ |
 | 5–7 | Frontend Angular (socle → features → livraison) | ⏳ |
