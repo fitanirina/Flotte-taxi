@@ -3,6 +3,8 @@ package com.example.taxifleet.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -102,6 +104,22 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiErrorResponse> accessDenied(AccessDeniedException ex, HttpServletRequest request) {
         return build(HttpStatus.FORBIDDEN, "FORBIDDEN", "Accès refusé : rôle insuffisant", request, null);
+    }
+
+    /** Violation de contrainte en base (unicité, longueur…) → 409 sans détails techniques. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> dataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        log.warn("Contrainte de base de données violée sur {} {}",
+                request.getMethod(), request.getRequestURI());
+        return build(HttpStatus.CONFLICT, "CONFLICT",
+                "Opération impossible : données dupliquées ou invalides", request, null);
+    }
+
+    /** Propriété de tri/filtre inconnue (ex. sort=toto,asc) → 400. */
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ApiErrorResponse> propertyReference(PropertyReferenceException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "INVALID_SORT",
+                "Propriété de tri inconnue : " + ex.getPropertyName(), request, null);
     }
 
     // --- Dernier recours : jamais de détails techniques au client ---------
