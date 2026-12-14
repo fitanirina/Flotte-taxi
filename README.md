@@ -48,6 +48,19 @@ Un choix différent du rang 1 exige un **motif de dérogation** conservé dans `
 
 ## Démarrage en développement (recommandé, sans Docker)
 
+### 🚀 En UN SEUL lancement (le plus simple)
+
+**Double-clique sur [`demarrer.bat`](demarrer.bat)** à la racine du projet :
+
+- il vérifie Java, installe les dépendances du frontend si besoin (1ʳᵉ fois) ;
+- il ouvre **2 fenêtres** : API Spring Boot (**8180**) + Application Angular (**4300**) ;
+- il lance le navigateur sur **<http://localhost:4300>** automatiquement.
+
+**Dans VS Code** : *Terminal → Run Task… → « Demarrer Flotte-taxi (API 8180 + UI 4300) »*.
+Pour arrêter : fermer les deux fenêtres de console.
+
+### Alternative : lancement manuel (deux terminaux)
+
 **Terminal 1 — API (base H2 en mémoire, port 8180) :**
 
 ```powershell
@@ -86,7 +99,8 @@ npm start
   6 clients, 12 courses de démonstration (décembre 2026) — idéales pour tester les filtres.
 
 **Dans VS Code** : ouvrir le workspace **`Flotte-taxi.code-workspace`**
-(racine + backend + frontend + documentation).
+(racine + backend + frontend + documentation), puis lancer la tâche
+**« Demarrer Flotte-taxi »** (ou double-clic sur `demarrer.bat`).
 
 ---
 
@@ -161,6 +175,7 @@ en français dans l'interface.
 ```
 Flotte-taxi/
 ├── Flotte-taxi.code-workspace   → workspace VS Code (racine + backend + frontend + docs)
+├── demarrer.bat                 → 🚀 lancement en UN clic (API 8180 + UI 4300 + navigateur)
 ├── docker-compose.yml           → pile complète (PostgreSQL + API + Angular/nginx)
 ├── backend/
 │   ├── mvnw · mvnw.cmd · .mvn/  → Maven Wrapper (aucun Maven à installer)

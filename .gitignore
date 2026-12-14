@@ -14,6 +14,7 @@ npm-debug.log*
 # --- IDE / VS Code ---
 .vscode/*
 !.vscode/extensions.json
+!.vscode/tasks.json
 .idea/
 *.iml
 
