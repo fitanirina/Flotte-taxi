@@ -48,14 +48,14 @@ Un choix différent du rang 1 exige un **motif de dérogation** conservé dans `
 
 ## Démarrage en développement (recommandé, sans Docker)
 
-**Terminal 1 — API (base H2 en mémoire, port 8080) :**
+**Terminal 1 — API (base H2 en mémoire, port 8180) :**
 
 ```bash
 cd backend
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-**Terminal 2 — Application (port 4200, proxy /api → 8080) :**
+**Terminal 2 — Application (port 4300, proxy /api → 8180) :**
 
 ```bash
 cd frontend
@@ -63,7 +63,7 @@ npm install
 npm start
 ```
 
-**Ouvrir <http://localhost:4200>** puis se connecter :
+**Ouvrir <http://localhost:4300>** puis se connecter :
 
 | Identifiant | Mot de passe | Rôle |
 |---|---|---|
@@ -72,7 +72,7 @@ npm start
 | `dispatcher` | `dispatcher123` | DISPATCHER |
 | `user` | `user123` | USER |
 
-- Swagger : <http://localhost:8080/swagger-ui/index.html>
+- Swagger : <http://localhost:8180/swagger-ui/index.html>
 - Données démo : 6 véhicules, 8 chauffeurs (dont permis expiré, suspendu, sans véhicule…),
   6 clients, 12 courses de démonstration (décembre 2026) — idéales pour tester les filtres.
 
@@ -89,8 +89,8 @@ docker compose up --build
 
 | Service | Adresse |
 |---|---|
-| Application Angular | <http://localhost> |
-| API + Swagger | <http://localhost:8080/swagger-ui/index.html> |
+| Application Angular | <http://localhost:4300> |
+| API + Swagger | <http://localhost:8180/swagger-ui/index.html> |
 | PostgreSQL 17 | interne (volume `pgdata`) |
 
 - Flyway crée automatiquement le schéma (**V1**) et les données démo (**V2**) au premier démarrage.
@@ -207,8 +207,8 @@ Flotte-taxi/
 
 | Symptôme | Cause / solution |
 |---|---|
-| « Serveur injoignable » dans l'interface | Le backend (8080) n'est pas lancé — voir Terminal 1 |
-| Erreur de port au démarrage du backend | Un autre service occupe 8080 : arrêtez-le |
+| « Serveur injoignable » dans l'interface | Le backend (8180) n'est pas lancé — voir Terminal 1 |
+| Erreur de port au démarrage du backend | Un autre service occupe 8180 : changez le port (voir plus bas) |
 | `mvn` introuvable | Installer Maven ou utiliser VS Code (Extension Pack for Java) |
 | `ng: command not found` | `npm install` dans `frontend/` puis `npm start` |
 | Les données semblent « réinitialisées » | Normal en profil `dev` : H2 est en mémoire, tout repart de V1+V2 |

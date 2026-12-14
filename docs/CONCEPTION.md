@@ -41,7 +41,7 @@ Application web de gestion d'une flotte de taxis :
 
 ```
 ┌──────────────────────────────┐        ┌─────────────────────────────────────┐
-│  Angular (SPA, port 4200)    │  HTTP  │  Spring Boot API REST (port 8080)   │
+│  Angular (SPA, port 4300)    │  HTTP  │  Spring Boot API REST (port 8180)   │
 │  ─────────────────────────   │  JSON │  ─────────────────────────────────   │
 │  core/      auth, guards,    │◄──────►│  controller/rest   ← requêtes       │
 │             interceptors     │  /api/ │  service/impl      ← règles métier  │
