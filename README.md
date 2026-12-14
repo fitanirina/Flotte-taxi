@@ -37,7 +37,7 @@ Un choix différent du rang 1 exige un **motif de dérogation** conservé dans `
 
 | Pour | Outils |
 |---|---|
-| **Développement** | **JDK 17+**, **Maven 3.9+**, **Node.js 22** (ou 20.19+) |
+| **Développement** | **JDK 17+** (indispensable), **Node.js 22** (ou 20.19+) — *Maven n'est pas à installer : le projet inclut le **Maven Wrapper** (`mvnw`)* |
 | **Production** | **Docker** + Docker Compose (facultatif) |
 | IDE | **VS Code** + extensions *Extension Pack for Java* et *Angular Language Service* |
 
@@ -50,10 +50,19 @@ Un choix différent du rang 1 exige un **motif de dérogation** conservé dans `
 
 **Terminal 1 — API (base H2 en mémoire, port 8180) :**
 
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev    # Windows (PowerShell / CMD)
+```
+
 ```bash
 cd backend
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev        # Linux / macOS
 ```
+
+> Le **Maven Wrapper** télécharge Maven automatiquement au premier lancement
+> (~9 Mo, une seule fois) — aucune installation de Maven nécessaire.
+> Seul un **JDK 17+** doit être installé (`java -version` pour vérifier).
 
 **Terminal 2 — Application (port 4300, proxy /api → 8180) :**
 
@@ -101,11 +110,16 @@ docker compose up --build
 
 ## Tests
 
+```powershell
+cd backend
+.\mvnw.cmd test   # Windows — ~50 tests d'intégration : sécurité/JWT, rôles 401/403/404,
+                  # CRUD + validations, cycle de vie des courses, attribution,
+                  # dérogations, revenus/paramètres, erreurs métier (409/400)
+```
+
 ```bash
 cd backend
-mvn test        # ~50 tests d'intégration : sécurité/JWT, rôles 401/403/404,
-                # CRUD + validations, cycle de vie des courses, attribution,
-                # dérogations, revenus/paramètres, erreurs métier (409/400)
+./mvnw test      # Linux / macOS
 ```
 
 ```bash
@@ -149,6 +163,7 @@ Flotte-taxi/
 ├── Flotte-taxi.code-workspace   → workspace VS Code (racine + backend + frontend + docs)
 ├── docker-compose.yml           → pile complète (PostgreSQL + API + Angular/nginx)
 ├── backend/
+│   ├── mvnw · mvnw.cmd · .mvn/  → Maven Wrapper (aucun Maven à installer)
 │   ├── Dockerfile               → image de production multi-étapes (Maven → JRE 17)
 │   └── src/main/java/com/example/taxifleet/
 │       ├── config/              → OpenAPI, CORS…
@@ -209,7 +224,8 @@ Flotte-taxi/
 |---|---|
 | « Serveur injoignable » dans l'interface | Le backend (8180) n'est pas lancé — voir Terminal 1 |
 | Erreur de port au démarrage du backend | Un autre service occupe 8180 : changez le port (voir plus bas) |
-| `mvn` introuvable | Installer Maven ou utiliser VS Code (Extension Pack for Java) |
+| `mvn` introuvable | **Pas de Maven requis** : utilisez `.\mvnw.cmd` (Windows) ou `./mvnw` — le wrapper télécharge Maven au 1ᵉʳ lancement |
+| « java n'est pas reconnu » / `JAVA_HOME` | Il faut un **JDK 17+** : `winget install Microsoft.OpenJDK.17` (ou Eclipse Temurin 17), puis **redémarrer VS Code** |
 | `ng: command not found` | `npm install` dans `frontend/` puis `npm start` |
 | Les données semblent « réinitialisées » | Normal en profil `dev` : H2 est en mémoire, tout repart de V1+V2 |
 | Compilation du frontend en erreur de types | `npx ng build` dans `frontend/` pour afficher le détail |
