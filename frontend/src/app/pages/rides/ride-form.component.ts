@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
-import { ClientResponse, RideResponse } from '../../core/models';
+import { ClientResponse, EstimateResponse, RideResponse } from '../../core/models';
 import { RIDE_TYPE_LABELS } from '../../core/labels';
 
 /** Création d'une course : POST /api/v1/rides (statut EN_ATTENTE). */
@@ -62,6 +62,21 @@ export class RideFormComponent implements OnInit {
       this.scheduledAt !== '' &&
       this.passengers >= 1
     );
+  }
+
+  /** Calcule le tarif avec la grille tarifaire du serveur (bouton réel). */
+  calcFare(): void {
+    if (this.estimatedDistanceKm === null) {
+      return;
+    }
+    this.http
+      .get<EstimateResponse>('/api/v1/pricing/estimate', {
+        params: { distanceKm: this.estimatedDistanceKm, rideType: this.rideType },
+      })
+      .subscribe({
+        next: (res) => (this.estimatedFare = Number(res.estimatedFare)),
+        error: () => undefined,
+      });
   }
 
   save(): void {

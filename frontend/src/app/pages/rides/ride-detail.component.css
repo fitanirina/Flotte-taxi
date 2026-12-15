@@ -199,3 +199,38 @@
 .chip-EN_COURS { background: #e0f7fa; color: #00695c; }
 .chip-TERMINEE { background: #e8f5e9; color: #1b5e20; }
 .chip-ANNULEE { background: #ffebee; color: #b71c1c; }
+
+/* Paiements enregistrés (lot 10) */
+.payments-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid #e4e7eb;
+}
+
+.payments-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid #f0f2f4;
+  font-size: 13px;
+}
+
+.payments-list li:last-child {
+  border-bottom: 0;
+}
+
+.pay-method {
+  color: #17324d;
+  font-weight: 600;
+}
+
+.payments-list strong {
+  margin-left: auto;
+}
+
+.pay-meta {
+  color: #6f7782;
+  font-size: 12px;
+}

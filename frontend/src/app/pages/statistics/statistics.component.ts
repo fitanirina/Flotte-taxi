@@ -12,6 +12,7 @@ import {
   ActivityResponse,
   FleetResponse,
   RevenueResponse,
+  CommissionReportResponse,
 } from '../../core/models';
 import { RIDE_STATUS_LABELS, formatMga } from '../../core/labels';
 
@@ -40,6 +41,7 @@ export class StatisticsComponent implements OnInit {
   revenue = signal<RevenueResponse | null>(null);
   activity = signal<ActivityResponse | null>(null);
   fleet = signal<FleetResponse | null>(null);
+  commissions = signal<CommissionReportResponse | null>(null);
   loading = signal(false);
 
   /** Période par défaut : le mois en cours. */
@@ -89,6 +91,9 @@ export class StatisticsComponent implements OnInit {
     this.http
       .get<FleetResponse>('/api/v1/statistics/fleet', { params })
       .subscribe((res) => this.fleet.set(res));
+    this.http
+      .get<CommissionReportResponse>('/api/v1/statistics/commissions', { params })
+      .subscribe((res) => this.commissions.set(res));
   }
 
   // === Indicateurs =========================================================

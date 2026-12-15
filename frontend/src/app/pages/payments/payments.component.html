@@ -1,0 +1,70 @@
+<div class="page-header">
+  <h1>Paiements</h1>
+  <button mat-flat-button color="primary" type="button" (click)="openDialog()">
+    <mat-icon>add</mat-icon>
+    Enregistrer un paiement
+  </button>
+</div>
+
+<p class="page-note">
+  Enregistrement manuel des paiements reçus (espèces, Mobile Money…) —
+  aucune transaction n'est effectuée depuis l'application.
+</p>
+
+<!-- Filtre -->
+<div class="filters">
+  <mat-form-field appearance="outline">
+    <mat-label>Mode de paiement</mat-label>
+    <mat-select name="method" [(ngModel)]="method">
+      <mat-option value="">Tous</mat-option>
+      @for (m of methodOptions; track m) {
+        <mat-option [value]="m">{{ methodLabels[m] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <button mat-stroked-button color="primary" type="button" (click)="load()">
+    <mat-icon>search</mat-icon>
+    Rechercher
+  </button>
+</div>
+
+<!-- Liste -->
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Course</th>
+        <th>Montant</th>
+        <th>Mode</th>
+        <th>Référence</th>
+        <th>Reçu le</th>
+        <th>Enregistré par</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of payments(); track p.id) {
+        <tr>
+          <td>
+            <a [routerLink]="['/rides', p.ride.id]" class="link">{{ p.ride.reference }}</a>
+          </td>
+          <td class="strong">{{ formatMga(p.amount) }}</td>
+          <td>
+            {{ methodLabels[p.method] ?? p.method }}
+            @if (p.operator) {
+              <span class="muted"> · {{ operatorLabels[p.operator] ?? p.operator }}</span>
+            }
+          </td>
+          <td class="mono">{{ p.reference || '—' }}</td>
+          <td>{{ formatDateTime(p.receivedAt) }}</td>
+          <td>{{ p.recordedBy || '—' }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6" class="empty">
+            {{ loading() ? 'Chargement…' : 'Aucun paiement enregistré' }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

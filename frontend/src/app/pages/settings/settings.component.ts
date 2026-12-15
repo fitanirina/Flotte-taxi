@@ -7,7 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { FinanceSetting, ScoringSetting } from '../../core/models';
+import { FinanceSetting, PricingResponse, ScoringSetting } from '../../core/models';
 
 /**
  * Écran « Paramètres » (ADMIN) : poids de l'algorithme d'attribution
@@ -41,6 +41,12 @@ export class SettingsComponent implements OnInit {
 
   savingScoring = signal(false);
   savingFinance = signal(false);
+  pricing = signal<PricingResponse | null>(null);
+  savingPricing = signal(false);
+  baseFare: number | null = null;
+  pricePerKm: number | null = null;
+  minimumFare: number | null = null;
+  airportSurcharge: number | null = null;
 
   /** Exposé pour les calculs de largeur de barre dans le gabarit. */
   Math = Math;
@@ -72,6 +78,13 @@ export class SettingsComponent implements OnInit {
       this.currency = f.currency;
       this.timezone = f.timezone;
     });
+    this.http.get<PricingResponse>('/api/v1/settings/pricing').subscribe((p) => {
+      this.pricing.set(p);
+      this.baseFare = Number(p.baseFare);
+      this.pricePerKm = Number(p.pricePerKm);
+      this.minimumFare = Number(p.minimumFare);
+      this.airportSurcharge = Number(p.airportSurcharge);
+    });
   }
 
   saveScoring(): void {
@@ -92,6 +105,37 @@ export class SettingsComponent implements OnInit {
           this.savingScoring.set(false);
         },
         error: () => this.savingScoring.set(false),
+      });
+  }
+
+  savePricing(): void {
+    if (
+      this.baseFare === null ||
+      this.pricePerKm === null ||
+      this.minimumFare === null ||
+      this.airportSurcharge === null ||
+      this.savingPricing()
+    ) {
+      return;
+    }
+    this.savingPricing.set(true);
+    this.http
+      .put<PricingResponse>('/api/v1/settings/pricing', {
+        baseFare: this.baseFare,
+        pricePerKm: this.pricePerKm,
+        minimumFare: this.minimumFare,
+        airportSurcharge: this.airportSurcharge,
+      })
+      .subscribe({
+        next: (p) => {
+          this.pricing.set(p);
+          this.baseFare = Number(p.baseFare);
+          this.pricePerKm = Number(p.pricePerKm);
+          this.minimumFare = Number(p.minimumFare);
+          this.airportSurcharge = Number(p.airportSurcharge);
+          this.savingPricing.set(false);
+        },
+        error: () => this.savingPricing.set(false),
       });
   }
 

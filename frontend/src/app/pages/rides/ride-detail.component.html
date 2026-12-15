@@ -28,6 +28,12 @@
             Terminer la course
           </button>
         }
+        @if (r.status === 'TERMINEE' && canDispatch) {
+          <button mat-stroked-button color="primary" (click)="openPaymentDialog()">
+            <mat-icon>payments</mat-icon>
+            Enregistrer un paiement
+          </button>
+        }
         @if (r.status === 'EN_ATTENTE' || r.status === 'ASSIGNEE') {
           <button mat-stroked-button color="warn" (click)="showCancel.set(!showCancel())">
             <mat-icon>cancel</mat-icon>
@@ -314,7 +320,34 @@
           <dd>{{ formatMga(r.driverIncome) }}</dd>
           <dt>Distance réelle</dt>
           <dd>{{ r.actualDistanceKm !== null ? r.actualDistanceKm + ' km' : '—' }}</dd>
+          @if (canDispatch) {
+            <dt>Encaissé</dt>
+            <dd class="strong">
+              {{ formatMga(totalPaid()) }} ({{ payments().length }} paiement(s))
+            </dd>
+          }
         </dl>
+        @if (canDispatch && payments().length > 0) {
+          <ul class="payments-list">
+            @for (p of payments(); track p.id) {
+              <li>
+                <span class="pay-method">
+                  {{ paymentLabels[p.method] ?? p.method }}
+                  @if (p.operator) {
+                    · {{ operatorLabels[p.operator] ?? p.operator }}
+                  }
+                </span>
+                <strong>{{ formatMga(p.amount) }}</strong>
+                <span class="pay-meta">
+                  {{ formatDateTime(p.receivedAt) }}
+                  @if (p.reference) {
+                    · {{ p.reference }}
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        }
       </mat-card-content>
     </mat-card>
   </div>

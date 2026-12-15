@@ -2,7 +2,9 @@ package com.example.taxifleet.controller.rest;
 
 import com.example.taxifleet.dto.request.ScoringSettingUpdateRequest;
 import com.example.taxifleet.dto.request.UpdateFinanceSettingRequest;
+import com.example.taxifleet.dto.request.UpdatePricingRequest;
 import com.example.taxifleet.dto.response.FinanceSettingResponse;
+import com.example.taxifleet.dto.response.PricingResponse;
 import com.example.taxifleet.dto.response.ScoringSettingResponse;
 import com.example.taxifleet.service.SettingsService;
 import jakarta.validation.Valid;
@@ -55,5 +57,18 @@ public class SettingsController {
     public ResponseEntity<FinanceSettingResponse> updateFinance(
             @Valid @RequestBody UpdateFinanceSettingRequest request) {
         return ResponseEntity.ok(settingsService.updateFinanceSettings(request));
+    }
+
+    /** GET /api/v1/settings/pricing — grille tarifaire. */
+    @GetMapping("/pricing")
+    public ResponseEntity<PricingResponse> getPricing() {
+        return ResponseEntity.ok(settingsService.getPricingSettings());
+    }
+
+    /** PUT /api/v1/settings/pricing — mise à jour de la grille (montants ≥ 0). */
+    @PutMapping("/pricing")
+    public ResponseEntity<PricingResponse> updatePricing(
+            @Valid @RequestBody UpdatePricingRequest request) {
+        return ResponseEntity.ok(settingsService.updatePricingSettings(request));
     }
 }

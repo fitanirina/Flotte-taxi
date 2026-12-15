@@ -31,6 +31,7 @@ type SearchResult = { icon: string; label: string; path: string };
 
 const ALL: string[] = ['ADMIN', 'MANAGER', 'DISPATCHER', 'USER'];
 const OPS: string[] = ['ADMIN', 'MANAGER'];
+const DISPATCH: string[] = ['ADMIN', 'MANAGER', 'DISPATCHER'];
 
 /**
  * Coquille applicative (lot 8 FLOTTA) :
@@ -72,6 +73,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     { label: 'Chauffeurs', icon: 'badge', path: '/drivers', roles: OPS },
     { label: 'Véhicules', icon: 'directions_car', path: '/vehicles', roles: OPS },
     { label: 'Clients', icon: 'people', path: '/clients', roles: OPS },
+    { label: 'Paiements', icon: 'payments', path: '/payments', roles: DISPATCH },
     { label: 'Disponibilité', icon: 'event_available', path: '/availability', roles: OPS },
     { label: 'Statistiques', icon: 'bar_chart', path: '/statistics', roles: OPS },
     { label: 'Paramètres', icon: 'settings', path: '/settings', roles: ['ADMIN'] },

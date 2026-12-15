@@ -2,7 +2,9 @@ package com.example.taxifleet.service;
 
 import com.example.taxifleet.dto.request.ScoringSettingUpdateRequest;
 import com.example.taxifleet.dto.request.UpdateFinanceSettingRequest;
+import com.example.taxifleet.dto.request.UpdatePricingRequest;
 import com.example.taxifleet.dto.response.FinanceSettingResponse;
+import com.example.taxifleet.dto.response.PricingResponse;
 import com.example.taxifleet.dto.response.ScoringSettingResponse;
 
 import java.util.List;
@@ -21,4 +23,10 @@ public interface SettingsService {
 
     /** Mise à jour des paramètres financiers. */
     FinanceSettingResponse updateFinanceSettings(UpdateFinanceSettingRequest request);
+
+    /** GET /settings/pricing — grille tarifaire courante. */
+    PricingResponse getPricingSettings();
+
+    /** PUT /settings/pricing — mise à jour de la grille (montants ≥ 0). */
+    PricingResponse updatePricingSettings(UpdatePricingRequest request);
 }

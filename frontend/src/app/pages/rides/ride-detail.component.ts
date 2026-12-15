@@ -8,7 +8,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatDialog } from '@angular/material/dialog';
 import { AuthService } from '../../core/auth.service';
+import { PaymentDialogComponent } from '../payments/payment-dialog.component';
 import {
   MOBILE_MONEY_LABELS,
   PAYMENT_METHOD_LABELS,
@@ -22,6 +24,8 @@ import {
   RideDetailResponse,
   RideResponse,
   RideStatusHistoryItem,
+  PageResponse,
+  PaymentResponse,
 } from '../../core/models';
 
 /**
@@ -48,6 +52,7 @@ export class RideDetailComponent implements OnInit {
   private http = inject(HttpClient);
   private route = inject(ActivatedRoute);
   private auth = inject(AuthService);
+  private dialog = inject(MatDialog);
 
   rideId = 0;
   detail = signal<RideDetailResponse | null>(null);
@@ -79,6 +84,7 @@ export class RideDetailComponent implements OnInit {
   cancelReason = '';
 
   saving = signal(false);
+  payments = signal<PaymentResponse[]>([]);
 
   /** Droit d'agir sur le cycle de vie (DISPATCHER / MANAGER / ADMIN). */
   canDispatch = this.auth.hasAnyRole(['DISPATCHER', 'MANAGER', 'ADMIN']);
@@ -86,12 +92,43 @@ export class RideDetailComponent implements OnInit {
   ngOnInit(): void {
     this.rideId = Number(this.route.snapshot.paramMap.get('id'));
     this.load();
+    if (this.canDispatch) {
+      this.loadPayments();
+    }
   }
 
   load(): void {
     this.http
       .get<RideDetailResponse>(`/api/v1/rides/${this.rideId}`)
       .subscribe((detail) => this.detail.set(detail));
+  }
+
+  /** Paiements enregistrés pour cette course (rôles opérationnels). */
+  loadPayments(): void {
+    this.http
+      .get<PageResponse<PaymentResponse>>('/api/v1/payments', {
+        params: { rideId: this.rideId, size: '50', sort: 'receivedAt,desc' },
+      })
+      .subscribe((page) => this.payments.set(page.content));
+  }
+
+  /** Ouvre le dialogue d'enregistrement (course pré-remplie). */
+  openPaymentDialog(): void {
+    this.dialog
+      .open(PaymentDialogComponent, {
+        data: { rideId: this.rideId, rideLabel: this.ride?.reference },
+      })
+      .afterClosed()
+      .subscribe((saved) => {
+        if (saved) {
+          this.loadPayments();
+        }
+      });
+  }
+
+  /** Total enregistré (somme des paiements). */
+  totalPaid(): number {
+    return this.payments().reduce((sum, p) => sum + Number(p.amount), 0);
   }
 
   get ride(): RideResponse | null {

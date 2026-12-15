@@ -86,3 +86,14 @@
   color: #9e9e9e;
   padding: 20px !important;
 }
+
+/* Rapport de commissions (lot 10) */
+.comm-total {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #17324d;
+}
+
+.comm-months {
+  margin-top: 14px;
+}

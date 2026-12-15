@@ -141,6 +141,16 @@ export const routes: Routes = [
             (m) => m.ClientFormComponent,
           ),
       },
+      // === Paiements =======================================================
+      {
+        path: 'payments',
+        canActivate: [roleGuard],
+        data: { roles: DISPATCH },
+        loadComponent: () =>
+          import('./pages/payments/payments.component').then(
+            (m) => m.PaymentsComponent,
+          ),
+      },
       // === Profil ==========================================================
       {
         path: 'profile',

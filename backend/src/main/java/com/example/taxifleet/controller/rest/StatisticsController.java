@@ -1,6 +1,7 @@
 package com.example.taxifleet.controller.rest;
 
 import com.example.taxifleet.dto.response.ActivityResponse;
+import com.example.taxifleet.dto.response.CommissionReportResponse;
 import com.example.taxifleet.dto.response.FleetResponse;
 import com.example.taxifleet.dto.response.RevenueResponse;
 import com.example.taxifleet.service.StatisticsService;
@@ -50,6 +51,14 @@ public class StatisticsController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
         return ResponseEntity.ok(statisticsService.activity(from, to));
+    }
+
+    /** GET /api/v1/statistics/commissions?from=…&to=… — rapport de commissions. */
+    @GetMapping("/commissions")
+    public ResponseEntity<CommissionReportResponse> commissions(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
+        return ResponseEntity.ok(statisticsService.commissions(from, to));
     }
 
     /** GET /api/v1/statistics/fleet?from=…&to=… — disponibilités et taux d'utilisation. */

@@ -320,3 +320,37 @@ Comportements : erreurs de formulaire près des champs, confirmations Material p
   `/rides?driverId=|clientId=|vehicleId=` avec bannière « Historique : … »
   et bouton « Tout afficher ».
 - Aucune fonctionnalité supprimée ; champs tous facultatifs → tests inchangés.
+
+## Lot 10 — Tarification, paiements, commissions
+
+**Base — `V5__flotta_lot10.sql`**
+- `pricing_settings` (ligne unique id=1) : frais de prise en charge 1 500 Ar,
+  prix au kilomètre 900 Ar, tarif minimum 3 000 Ar, supplément aéroport
+  5 000 Ar (modifiables par l'ADMIN) ;
+- `payments` : enregistrements **manuels** de paiements reçus (course,
+  montant > 0, mode, opérateur Mobile Money, référence saisie, date,
+  remarques, enregistré par) — **aucune transaction externe n'est
+  effectuée ni simulée** — +3 enregistrements de démonstration.
+
+**Backend**
+- `PricingSetting` + `GET /api/v1/pricing` et `GET /api/v1/pricing/estimate`
+  (tous rôles connectés) : `max(base + km × prix/km + supplément aéroport,
+  minimum)` arrondi côté serveur ;
+- `GET/PUT /api/v1/settings/pricing` (ADMIN) ;
+- `PaymentService`/`PaymentController` : `GET /api/v1/payments?rideId=&method=`,
+  `POST /api/v1/payments` (ADMIN/MANAGER/DISPATCHER) — Mobile Money exige
+  un opérateur (règle déjà posée au lot 8) ;
+- `GET /api/v1/statistics/commissions?from=&to=` : total, ventilation par
+  chauffeur et par mois (courses TERMINEE, calcul serveur).
+
+**Frontend**
+- Page **Paiements** (`/payments`, nav + rôle DISPATCH) : liste filtrable +
+  dialogue d'enregistrement (course, montant, mode, opérateur, référence,
+  date, remarques) ;
+- Fiche course (rôles opérationnels) : bouton **« Enregistrer un
+  paiement »** (course pré-remplie), encart **Encaissé** + liste des
+  paiements dans « Montants » ;
+- Paramètres : carte **« Grille tarifaire »** (4 montants, ADMIN) ;
+- Création de course : bouton **« Calculer avec la grille »** (icône
+  calculate, actif dès une distance saisie) qui remplit le tarif estimé ;
+- Statistiques : carte **« Commissions »** (total, par chauffeur, par mois).

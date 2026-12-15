@@ -98,6 +98,16 @@
           name="estimatedFare"
           [(ngModel)]="estimatedFare"
         />
+        <button
+          matSuffix
+          mat-icon-button
+          type="button"
+          title="Calculer avec la grille tarifaire"
+          [disabled]="estimatedDistanceKm === null"
+          (click)="calcFare()"
+        >
+          <mat-icon>calculate</mat-icon>
+        </button>
       </mat-form-field>
 
       <div class="actions full">

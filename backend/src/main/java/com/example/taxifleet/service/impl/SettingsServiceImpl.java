@@ -2,15 +2,19 @@ package com.example.taxifleet.service.impl;
 
 import com.example.taxifleet.dto.request.ScoringSettingUpdateRequest;
 import com.example.taxifleet.dto.request.UpdateFinanceSettingRequest;
+import com.example.taxifleet.dto.request.UpdatePricingRequest;
 import com.example.taxifleet.dto.response.FinanceSettingResponse;
+import com.example.taxifleet.dto.response.PricingResponse;
 import com.example.taxifleet.dto.response.ScoringSettingResponse;
 import com.example.taxifleet.entity.CommissionType;
 import com.example.taxifleet.entity.FinanceSetting;
+import com.example.taxifleet.entity.PricingSetting;
 import com.example.taxifleet.entity.ScoringSetting;
 import com.example.taxifleet.entity.User;
 import com.example.taxifleet.exception.BusinessException;
 import com.example.taxifleet.mapper.SettingsMapper;
 import com.example.taxifleet.repository.FinanceSettingRepository;
+import com.example.taxifleet.repository.PricingSettingRepository;
 import com.example.taxifleet.repository.ScoringSettingRepository;
 import com.example.taxifleet.repository.UserRepository;
 import com.example.taxifleet.service.SettingsService;
@@ -32,13 +36,16 @@ public class SettingsServiceImpl implements SettingsService {
 
     private final ScoringSettingRepository scoringSettingRepository;
     private final FinanceSettingRepository financeSettingRepository;
+    private final PricingSettingRepository pricingSettingRepository;
     private final UserRepository userRepository;
 
     public SettingsServiceImpl(ScoringSettingRepository scoringSettingRepository,
                                FinanceSettingRepository financeSettingRepository,
+                               PricingSettingRepository pricingSettingRepository,
                                UserRepository userRepository) {
         this.scoringSettingRepository = scoringSettingRepository;
         this.financeSettingRepository = financeSettingRepository;
+        this.pricingSettingRepository = pricingSettingRepository;
         this.userRepository = userRepository;
     }
 
@@ -138,5 +145,39 @@ public class SettingsServiceImpl implements SettingsService {
     private User currentUser() {
         return userRepository.findByUsername(CurrentUser.username())
                 .orElseThrow(() -> new BusinessException("Utilisateur connecté introuvable"));
+    }
+
+    // --- Grille tarifaire ---------------------------------------------------
+
+    @Override
+    @Transactional(readOnly = true)
+    public PricingResponse getPricingSettings() {
+        return toPricingResponse(findPricing());
+    }
+
+    @Override
+    @Transactional
+    public PricingResponse updatePricingSettings(UpdatePricingRequest request) {
+        PricingSetting setting = findPricing();
+        setting.setBaseFare(request.baseFare());
+        setting.setPricePerKm(request.pricePerKm());
+        setting.setMinimumFare(request.minimumFare());
+        setting.setAirportSurcharge(request.airportSurcharge());
+        setting.setUpdatedAt(java.time.LocalDateTime.now());
+        return toPricingResponse(pricingSettingRepository.save(setting));
+    }
+
+    private PricingSetting findPricing() {
+        return pricingSettingRepository.findById(PricingSetting.SINGLETON_ID)
+                .orElseGet(() -> pricingSettingRepository.save(new PricingSetting()));
+    }
+
+    private PricingResponse toPricingResponse(PricingSetting setting) {
+        return new PricingResponse(
+                setting.getBaseFare(),
+                setting.getPricePerKm(),
+                setting.getMinimumFare(),
+                setting.getAirportSurcharge(),
+                setting.getUpdatedAt());
     }
 }

@@ -136,4 +136,56 @@
       </form>
     </mat-card-content>
   </mat-card>
+
+  <!-- Grille tarifaire -->
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Grille tarifaire</mat-card-title>
+      <mat-card-subtitle>
+        Utilisée par le bouton « Calculer le tarif » à la création d'une course.
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <form class="finance-form" (ngSubmit)="savePricing()">
+        <mat-form-field appearance="outline">
+          <mat-label>Frais de prise en charge (MGA)</mat-label>
+          <input matInput type="number" min="0" name="baseFare" [(ngModel)]="baseFare" required />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Prix au kilomètre (MGA)</mat-label>
+          <input matInput type="number" min="0" name="pricePerKm" [(ngModel)]="pricePerKm" required />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Tarif minimum (MGA)</mat-label>
+          <input matInput type="number" min="0" name="minimumFare" [(ngModel)]="minimumFare" required />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Supplément aéroport (MGA)</mat-label>
+          <input
+            matInput
+            type="number"
+            min="0"
+            name="airportSurcharge"
+            [(ngModel)]="airportSurcharge"
+            required
+          />
+        </mat-form-field>
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="
+            savingPricing() ||
+            baseFare === null ||
+            pricePerKm === null ||
+            minimumFare === null ||
+            airportSurcharge === null
+          "
+        >
+          <mat-icon>save</mat-icon>
+          Enregistrer la grille
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
 </div>

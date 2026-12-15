@@ -331,3 +331,43 @@ export interface FinanceSetting {
   currency: string;
   timezone: string;
 }
+
+// === Lot 10 : tarification, paiements, commissions ========================
+
+/** Grille tarifaire (ligne unique). */
+export interface PricingResponse {
+  baseFare: number;
+  pricePerKm: number;
+  minimumFare: number;
+  airportSurcharge: number;
+  updatedAt: string | null;
+}
+
+/** Estimation serveur de tarif. */
+export interface EstimateResponse {
+  distanceKm: number;
+  rideType: string | null;
+  estimatedFare: number;
+}
+
+/** Paiement enregistré manuellement. */
+export interface PaymentResponse {
+  id: number;
+  ride: { id: number; reference: string };
+  amount: number;
+  method: string;
+  operator: string | null;
+  reference: string | null;
+  receivedAt: string;
+  notes: string | null;
+  recordedBy: string | null;
+  createdAt: string;
+}
+
+/** Rapport de commissions (courses TERMINEE). */
+export interface CommissionReportResponse {
+  totalCommission: number;
+  rideCount: number;
+  byDriver: { id: number | null; label: string; rideCount: number; commission: number }[];
+  byMonth: { month: string; rideCount: number; commission: number }[];
+}

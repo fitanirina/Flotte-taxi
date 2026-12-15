@@ -1,6 +1,7 @@
 package com.example.taxifleet.service.impl;
 
 import com.example.taxifleet.dto.response.ActivityResponse;
+import com.example.taxifleet.dto.response.CommissionReportResponse;
 import com.example.taxifleet.dto.response.FleetResponse;
 import com.example.taxifleet.dto.response.RevenueResponse;
 import com.example.taxifleet.entity.DriverStatus;
@@ -300,6 +301,69 @@ public class StatisticsServiceImpl implements StatisticsService {
         private void add(BigDecimal fare) {
             count++;
             revenue = revenue.add(fare);
+        }
+    }
+
+    // --- Commissions --------------------------------------------------------
+
+    @Override
+    @Transactional(readOnly = true)
+    public CommissionReportResponse commissions(LocalDateTime from, LocalDateTime to) {
+        LocalDateTime start = from != null ? from : MIN_DATE;
+        LocalDateTime end = to != null ? to : MAX_DATE;
+
+        List<Object[]> rows = rideRepository.finishedRideRows(RideStatus.TERMINEE, start, end);
+
+        BigDecimal total = BigDecimal.ZERO;
+        long count = 0;
+        Map<Long, CommAcc> byDriver = new LinkedHashMap<>();
+        Map<String, CommAcc> byMonth = new LinkedHashMap<>();
+
+        for (Object[] row : rows) {
+            LocalDateTime finishedAt = (LocalDateTime) row[0];
+            BigDecimal commission = nz(row[2] != null ? (BigDecimal) row[2] : BigDecimal.ZERO);
+            Long drvId = (Long) row[4];
+            String drvName = drvId != null ? row[5] + " " + row[6] : "Non assignée";
+
+            total = total.add(commission);
+            count++;
+
+            if (drvId != null) {
+                byDriver.computeIfAbsent(drvId, k -> new CommAcc(drvId, drvName))
+                        .add(commission);
+            }
+            String month = java.time.YearMonth.from(finishedAt).toString();
+            byMonth.computeIfAbsent(month, k -> new CommAcc(null, month)).add(commission);
+        }
+
+        List<CommissionReportResponse.Breakdown> driverList = byDriver.values().stream()
+                .sorted((a, b) -> b.commission.compareTo(a.commission))
+                .map(a -> new CommissionReportResponse.Breakdown(a.id, a.label, a.rideCount, a.commission))
+                .toList();
+        List<CommissionReportResponse.Monthly> monthList = byMonth.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(e -> new CommissionReportResponse.Monthly(e.getKey(),
+                        e.getValue().rideCount, e.getValue().commission))
+                .toList();
+
+        return new CommissionReportResponse(total, count, driverList, monthList);
+    }
+
+    /** Accumulateur de commissions. */
+    private static final class CommAcc {
+        private final Long id;
+        private final String label;
+        private long rideCount;
+        private BigDecimal commission = BigDecimal.ZERO;
+
+        private CommAcc(Long id, String label) {
+            this.id = id;
+            this.label = label;
+        }
+
+        private void add(BigDecimal value) {
+            rideCount++;
+            commission = commission.add(value);
         }
     }
 }
