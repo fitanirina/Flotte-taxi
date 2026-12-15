@@ -2,12 +2,14 @@ package com.example.taxifleet.service.impl;
 
 import com.example.taxifleet.dto.response.ActivityResponse;
 import com.example.taxifleet.dto.response.CommissionReportResponse;
+import com.example.taxifleet.dto.response.ProfitabilityResponse;
 import com.example.taxifleet.dto.response.FleetResponse;
 import com.example.taxifleet.dto.response.RevenueResponse;
 import com.example.taxifleet.entity.DriverStatus;
 import com.example.taxifleet.entity.RideStatus;
 import com.example.taxifleet.entity.VehicleStatus;
 import com.example.taxifleet.repository.DriverRepository;
+import com.example.taxifleet.repository.ExpenseRepository;
 import com.example.taxifleet.repository.RideRepository;
 import com.example.taxifleet.repository.VehicleRepository;
 import com.example.taxifleet.service.StatisticsService;
@@ -38,13 +40,16 @@ public class StatisticsServiceImpl implements StatisticsService {
     private final RideRepository rideRepository;
     private final DriverRepository driverRepository;
     private final VehicleRepository vehicleRepository;
+    private final ExpenseRepository expenseRepository;
 
     public StatisticsServiceImpl(RideRepository rideRepository,
                                 DriverRepository driverRepository,
-                                VehicleRepository vehicleRepository) {
+                                VehicleRepository vehicleRepository,
+                                ExpenseRepository expenseRepository) {
         this.rideRepository = rideRepository;
         this.driverRepository = driverRepository;
         this.vehicleRepository = vehicleRepository;
+        this.expenseRepository = expenseRepository;
     }
 
     // --- Revenus -----------------------------------------------------------
@@ -364,6 +369,83 @@ public class StatisticsServiceImpl implements StatisticsService {
         private void add(BigDecimal value) {
             rideCount++;
             commission = commission.add(value);
+        }
+    }
+
+    // --- Rentabilité --------------------------------------------------------
+
+    @Override
+    @Transactional(readOnly = true)
+    public ProfitabilityResponse profitability(LocalDateTime from, LocalDateTime to) {
+        LocalDateTime start = from != null ? from : MIN_DATE;
+        LocalDateTime end = to != null ? to : MAX_DATE;
+        LocalDate dateStart = start.toLocalDate();
+        LocalDate dateEnd = end.toLocalDate();
+
+        // Recettes des courses terminées, par véhicule
+        List<Object[]> rows = rideRepository.finishedRideRows(RideStatus.TERMINEE, start, end);
+        Map<Long, ProfitAcc> byVehicle = new LinkedHashMap<>();
+        BigDecimal totalRevenue = BigDecimal.ZERO;
+        long rideCount = 0;
+
+        for (Object[] row : rows) {
+            BigDecimal fare = nz(row[1] != null ? (BigDecimal) row[1] : BigDecimal.ZERO);
+            Long vehId = (Long) row[7];
+            String label = vehId != null ? (String) row[8] : "Non assigné";
+            totalRevenue = totalRevenue.add(fare);
+            rideCount++;
+            if (vehId != null) {
+                byVehicle.computeIfAbsent(vehId, k -> new ProfitAcc(vehId, label)).addRevenue(fare);
+            }
+        }
+
+        // Dépenses de la période (par véhicule + total avec les générales)
+        BigDecimal totalExpenses = BigDecimal.ZERO;
+        for (var expense : expenseRepository.findByExpenseDateBetween(dateStart, dateEnd)) {
+            totalExpenses = totalExpenses.add(expense.getAmount());
+            if (expense.getVehicle() != null) {
+                byVehicle.computeIfAbsent(expense.getVehicle().getId(),
+                                k -> new ProfitAcc(expense.getVehicle().getId(),
+                                        expense.getVehicle().getPlateNumber()))
+                        .addExpense(expense.getAmount());
+            }
+        }
+
+        List<ProfitabilityResponse.VehicleProfit> list = byVehicle.values().stream()
+                .map(a -> new ProfitabilityResponse.VehicleProfit(
+                        a.id, a.label, a.rideCount, a.revenue, a.expenses,
+                        a.revenue.subtract(a.expenses)))
+                .sorted((a, b) -> b.profit().compareTo(a.profit()))
+                .toList();
+
+        return new ProfitabilityResponse(
+                totalRevenue,
+                totalExpenses,
+                totalRevenue.subtract(totalExpenses),
+                rideCount,
+                list);
+    }
+
+    /** Accumulateur de rentabilité par véhicule. */
+    private static final class ProfitAcc {
+        private final Long id;
+        private final String label;
+        private long rideCount;
+        private BigDecimal revenue = BigDecimal.ZERO;
+        private BigDecimal expenses = BigDecimal.ZERO;
+
+        private ProfitAcc(Long id, String label) {
+            this.id = id;
+            this.label = label;
+        }
+
+        private void addRevenue(BigDecimal value) {
+            rideCount++;
+            revenue = revenue.add(value);
+        }
+
+        private void addExpense(BigDecimal value) {
+            expenses = expenses.add(value);
         }
     }
 }

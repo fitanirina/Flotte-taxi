@@ -371,3 +371,46 @@ export interface CommissionReportResponse {
   byDriver: { id: number | null; label: string; rideCount: number; commission: number }[];
   byMonth: { month: string; rideCount: number; commission: number }[];
 }
+
+// === Lot 11 : dépenses, maintenance, rentabilité ===========================
+
+/** Dépense d'exploitation. */
+export interface ExpenseResponse {
+  id: number;
+  vehicle: { id: number; plateNumber: string; brand: string; model: string } | null;
+  category: string;
+  amount: number;
+  expenseDate: string;
+  description: string | null;
+  recordedBy: string | null;
+  createdAt: string;
+}
+
+/** Intervention de maintenance. */
+export interface MaintenanceResponse {
+  id: number;
+  vehicle: { id: number; plateNumber: string; brand: string; model: string };
+  taskType: string;
+  description: string | null;
+  plannedDate: string;
+  status: string;
+  cost: number | null;
+  doneDate: string | null;
+  createdAt: string;
+}
+
+/** Rentabilité par véhicule (recettes − dépenses). */
+export interface ProfitabilityResponse {
+  totalRevenue: number;
+  totalExpenses: number;
+  totalProfit: number;
+  rideCount: number;
+  byVehicle: {
+    id: number | null;
+    label: string;
+    rideCount: number;
+    revenue: number;
+    expenses: number;
+    profit: number;
+  }[];
+}

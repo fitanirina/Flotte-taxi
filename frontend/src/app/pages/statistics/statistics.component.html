@@ -186,6 +186,46 @@
 
   <mat-card>
     <mat-card-header>
+      <mat-card-title>Rentabilité par véhicule</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      @if (profitability(); as p) {
+        <p class="comm-total">
+          Marge totale : <strong>{{ formatMga(p.totalProfit) }}</strong>
+          — CA {{ formatMga(p.totalRevenue) }} − dépenses {{ formatMga(p.totalExpenses) }}
+        </p>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Véhicule</th>
+              <th>Courses</th>
+              <th>Recettes</th>
+              <th>Dépenses</th>
+              <th>Marge</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of p.byVehicle; track row.label) {
+              <tr>
+                <td>{{ row.label }}</td>
+                <td>{{ row.rideCount }}</td>
+                <td>{{ formatMga(row.revenue) }}</td>
+                <td>{{ formatMga(row.expenses) }}</td>
+                <td [class.neg]="row.profit < 0">{{ formatMga(row.profit) }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="empty">Aucune donnée sur la période</td></tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="empty">Chargement…</p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-header>
       <mat-card-title>Activité par chauffeur</mat-card-title>
     </mat-card-header>
     <mat-card-content>

@@ -151,6 +151,25 @@ export const routes: Routes = [
             (m) => m.PaymentsComponent,
           ),
       },
+      // === Dépenses / Maintenance ==========================================
+      {
+        path: 'expenses',
+        canActivate: [roleGuard],
+        data: { roles: MANAGERS },
+        loadComponent: () =>
+          import('./pages/expenses/expenses.component').then(
+            (m) => m.ExpensesComponent,
+          ),
+      },
+      {
+        path: 'maintenance',
+        canActivate: [roleGuard],
+        data: { roles: MANAGERS },
+        loadComponent: () =>
+          import('./pages/maintenance/maintenance.component').then(
+            (m) => m.MaintenanceComponent,
+          ),
+      },
       // === Profil ==========================================================
       {
         path: 'profile',

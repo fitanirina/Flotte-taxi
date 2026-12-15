@@ -97,3 +97,8 @@
 .comm-months {
   margin-top: 14px;
 }
+
+.neg {
+  color: #c0392b;
+  font-weight: 600;
+}

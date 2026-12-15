@@ -74,6 +74,8 @@ export class LayoutComponent implements OnInit, OnDestroy {
     { label: 'Véhicules', icon: 'directions_car', path: '/vehicles', roles: OPS },
     { label: 'Clients', icon: 'people', path: '/clients', roles: OPS },
     { label: 'Paiements', icon: 'payments', path: '/payments', roles: DISPATCH },
+    { label: 'Dépenses', icon: 'receipt_long', path: '/expenses', roles: OPS },
+    { label: 'Maintenance', icon: 'build', path: '/maintenance', roles: OPS },
     { label: 'Disponibilité', icon: 'event_available', path: '/availability', roles: OPS },
     { label: 'Statistiques', icon: 'bar_chart', path: '/statistics', roles: OPS },
     { label: 'Paramètres', icon: 'settings', path: '/settings', roles: ['ADMIN'] },

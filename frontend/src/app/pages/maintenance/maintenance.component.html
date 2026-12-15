@@ -1,0 +1,93 @@
+<div class="page-header">
+  <h1>Maintenance</h1>
+  <button mat-flat-button color="primary" type="button" (click)="openPlanDialog()">
+    <mat-icon>add</mat-icon>
+    Planifier une intervention
+  </button>
+</div>
+
+<p class="page-note">
+  Plan de maintenance : interventions planifiées, démarrées et terminées
+  avec leur coût réel.
+</p>
+
+<!-- Filtres -->
+<div class="filters">
+  <mat-form-field appearance="outline">
+    <mat-label>Véhicule</mat-label>
+    <mat-select name="vehicleId" [(ngModel)]="vehicleId">
+      <mat-option [value]="null">Tous</mat-option>
+      @for (v of vehicles(); track v.id) {
+        <mat-option [value]="v.id">{{ v.plateNumber }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Statut</mat-label>
+    <mat-select name="status" [(ngModel)]="status">
+      <mat-option value="">Tous</mat-option>
+      @for (s of statusOptions; track s) {
+        <mat-option [value]="s">{{ statusLabels[s] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <button mat-stroked-button color="primary" type="button" (click)="load()">
+    <mat-icon>search</mat-icon>
+    Rechercher
+  </button>
+</div>
+
+<!-- Liste -->
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Véhicule</th>
+        <th>Intervention</th>
+        <th>Prévue le</th>
+        <th>Statut</th>
+        <th>Coût</th>
+        <th>Terminée le</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (t of tasks(); track t.id) {
+        <tr>
+          <td>{{ vehicleLabel(t) }}</td>
+          <td>
+            <strong>{{ typeLabels[t.taskType] ?? t.taskType }}</strong>
+            @if (t.description) {
+              <div class="desc">{{ t.description }}</div>
+            }
+          </td>
+          <td [class.expired]="isOverdue(t)">{{ formatDate(t.plannedDate) }}</td>
+          <td><span [class]="statusClass(t)">{{ statusLabel(t) }}</span></td>
+          <td>{{ t.cost !== null ? formatMga(t.cost) : '—' }}</td>
+          <td>{{ t.doneDate ? formatDate(t.doneDate) : '—' }}</td>
+          <td class="actions">
+            @if (t.status === 'PLANIFIEE') {
+              <button mat-icon-button (click)="start(t)" title="Démarrer">
+                <mat-icon>play_arrow</mat-icon>
+              </button>
+            }
+            @if (t.status !== 'TERMINEE') {
+              <button mat-icon-button (click)="openCompleteDialog(t)" title="Terminer">
+                <mat-icon>check_circle</mat-icon>
+              </button>
+              <button mat-icon-button (click)="remove(t)" title="Annuler">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="empty">
+            {{ loading() ? 'Chargement…' : 'Aucune intervention' }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

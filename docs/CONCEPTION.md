@@ -354,3 +354,34 @@ Comportements : erreurs de formulaire près des champs, confirmations Material p
 - Création de course : bouton **« Calculer avec la grille »** (icône
   calculate, actif dès une distance saisie) qui remplit le tarif estimé ;
 - Statistiques : carte **« Commissions »** (total, par chauffeur, par mois).
+
+## Lot 11 — Dépenses, maintenance, rentabilité
+
+**Base — `V6__flotta_lot11.sql`**
+- `expenses` : dépenses d'exploitation (catégories CARBURANT / ENTRETIEN /
+  REPARATION / ASSURANCE / TAXES / AUTRE), liées à un véhicule ou
+  **générales** (vehicle_id null), montant > 0, date + description +
+  saisissant — +8 dépenses de démonstration (pleins, vidange, assurance,
+  amortisseurs, droits de circulation) ;
+- `maintenance_tasks` : plan de maintenance (types VIDANGE, PNEUS,
+  FREINAGE, CLIMATISATION, VISITE_TECHNIQUE, ASSURANCE, AUTRE ;
+  statuts PLANIFIEE → EN_COURS → TERMINEE, coût réel à l'achèvement) —
+  +4 interventions de démo dont1 en retard et1 terminée avec coût.
+
+**Backend**
+- `ExpenseController` : `GET /api/v1/expenses?vehicleId=&category=`,
+  `POST`, `DELETE /{id}` (ADMIN/MANAGER) ;
+- `MaintenanceController` : `GET /api/v1/maintenance?vehicleId=&status=`,
+  `POST` (planifier), `PATCH /{id}/start`, `PATCH /{id}/complete`
+  (date + coût réels), `DELETE /{id}` (interventions non terminées) ;
+- `GET /api/v1/statistics/profitability?from=&to=` : par véhicule —
+  recettes des courses terminées − dépenses liées ; totaux incluant les
+  dépenses générales ; marge calculée côté serveur.
+
+**Frontend**
+- Pages **Dépenses** et **Maintenance** (nav + routes, rôles ADMIN/MANAGER) :
+  listes filtrables (véhicule / catégorie / statut), dialogues de saisie ;
+  maintenance avec actions Démarrer / Terminer (date + coût) / Annuler,
+  pastilles colorées et **date en retard en rouge** ;
+- Statistiques : carte **« Rentabilité par véhicule »** (CA, dépenses,
+  marge — marge négative en rouge + total CA − dépenses).

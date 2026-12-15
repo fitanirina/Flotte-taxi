@@ -2,6 +2,7 @@ package com.example.taxifleet.controller.rest;
 
 import com.example.taxifleet.dto.response.ActivityResponse;
 import com.example.taxifleet.dto.response.CommissionReportResponse;
+import com.example.taxifleet.dto.response.ProfitabilityResponse;
 import com.example.taxifleet.dto.response.FleetResponse;
 import com.example.taxifleet.dto.response.RevenueResponse;
 import com.example.taxifleet.service.StatisticsService;
@@ -61,9 +62,16 @@ public class StatisticsController {
         return ResponseEntity.ok(statisticsService.commissions(from, to));
     }
 
+    /** GET /api/v1/statistics/profitability?from=…&to=… — rentabilité par véhicule. */
+    @GetMapping("/profitability")
+    public ResponseEntity<ProfitabilityResponse> profitability(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
+        return ResponseEntity.ok(statisticsService.profitability(from, to));
+    }
+
     /** GET /api/v1/statistics/fleet?from=…&to=… — disponibilités et taux d'utilisation. */
     @GetMapping("/fleet")
-    public ResponseEntity<FleetResponse> fleet(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
         return ResponseEntity.ok(statisticsService.fleet(from, to));

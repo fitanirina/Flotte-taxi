@@ -103,3 +103,31 @@ export const FUEL_TYPE_LABELS: Record<string, string> = {
   HYBRIDE: 'Hybride',
   ELECTRIQUE: 'Électrique',
 };
+
+/** Catégories de dépenses. */
+export const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
+  CARBURANT: 'Carburant',
+  ENTRETIEN: 'Entretien',
+  REPARATION: 'Réparation',
+  ASSURANCE: 'Assurance',
+  TAXES: 'Taxes',
+  AUTRE: 'Autre',
+};
+
+/** Types d'intervention de maintenance. */
+export const MAINTENANCE_TYPE_LABELS: Record<string, string> = {
+  VIDANGE: 'Vidange',
+  PNEUS: 'Pneus',
+  FREINAGE: 'Freinage',
+  CLIMATISATION: 'Climatisation',
+  VISITE_TECHNIQUE: 'Visite technique',
+  ASSURANCE: 'Assurance',
+  AUTRE: 'Autre',
+};
+
+/** Statuts du plan de maintenance. */
+export const MAINTENANCE_STATUS_LABELS: Record<string, string> = {
+  PLANIFIEE: 'Planifiée',
+  EN_COURS: 'En cours',
+  TERMINEE: 'Terminée',
+};
