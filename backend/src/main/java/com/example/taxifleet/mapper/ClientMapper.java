@@ -20,6 +20,7 @@ public final class ClientMapper {
                 client.getAddress(),
                 client.getStatus().name(),
                 client.getCreatedAt(),
-                client.getUpdatedAt());
+                client.getUpdatedAt(),
+                client.getSector(), client.getNotes());
     }
 }

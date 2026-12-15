@@ -1,5 +1,7 @@
 package com.example.taxifleet.dto.request;
 
+import com.example.taxifleet.entity.FuelType;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 
@@ -19,5 +21,9 @@ public record UpdateVehicleRequest(
         @Min(value = 1, message = "La capacité doit être d'au moins 1 place") Integer capacity,
         BigDecimal mileage,
         LocalDate inServiceDate,
-        @Size(max = 500) String maintenanceNotes) {
+        @Size(max = 500) String maintenanceNotes,
+        FuelType fuelType,
+        @Size(max = 30) String color,
+        LocalDate insuranceExpiry,
+        LocalDate inspectionExpiry) {
 }

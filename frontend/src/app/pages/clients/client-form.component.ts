@@ -39,6 +39,8 @@ export class ClientFormComponent implements OnInit {
   phone = '';
   email = '';
   address = '';
+  sector = '';
+  notes = '';
 
   get isEdit(): boolean {
     return this.clientId !== null;
@@ -56,6 +58,8 @@ export class ClientFormComponent implements OnInit {
           this.phone = client.phone;
           this.email = client.email ?? '';
           this.address = client.address ?? '';
+          this.sector = client.sector ?? '';
+          this.notes = client.notes ?? '';
           this.loaded.set(true);
         },
         error: () => this.router.navigate(['/clients']),
@@ -87,6 +91,8 @@ export class ClientFormComponent implements OnInit {
       phone: this.phone.trim(),
       email: this.email.trim() || null,
       address: this.address.trim() || null,
+      sector: this.sector.trim() || null,
+      notes: this.notes.trim() || null,
     };
     const request$ = this.isEdit
       ? this.http.put<ClientResponse>(`/api/v1/clients/${this.clientId}`, body)

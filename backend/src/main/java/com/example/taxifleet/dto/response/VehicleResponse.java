@@ -18,5 +18,9 @@ public record VehicleResponse(
         String maintenanceNotes,
         boolean archived,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt) {
+        LocalDateTime updatedAt,
+        String fuelType,
+        String color,
+        LocalDate insuranceExpiry,
+        LocalDate inspectionExpiry) {
 }

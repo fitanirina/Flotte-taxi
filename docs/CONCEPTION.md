@@ -290,3 +290,33 @@ Comportements : erreurs de formulaire près des champs, confirmations Material p
   Mobile Money (liste MVola / Orange Money / Airtel Money).
 - Navigation : 8 entrées d'origine conservées (aucune fonctionnalité
   supprimée), rôles alignés sur les guards de routes.
+
+## Lot 9 — Fiches chauffeurs / véhicules / clients enrichies
+
+**Base de données — `V4__flotta_lot9.sql`** (colonnes facultatives, V1–V3 jamais modifiées)
+- `drivers.sector` (secteur d'intervention — quartiers de Tana, **pas de GPS**),
+  `drivers.license_category` (B/C/D) ;
+- `vehicles.fuel_type` (enum `FuelType` + CHECK : ESSENCE/DIESEL/HYBRIDE/ELECTRIQUE),
+  `vehicles.color`, `vehicles.insurance_expiry`, `vehicles.inspection_expiry` ;
+- `clients.sector`, `clients.notes` ;
+- données réalistes :8 secteurs (Analakely, Ankorondrano, Ivato…), couleurs et
+  carburants des6 véhicules, échéances assurance/visite technique, secteurs
+  et remarques des6 clients (ex. « Réservations groupe » pour l'Hôtel Baobab).
+
+**Backend**
+- Entités, requêtes (Create/Update), réponses et mappers enrichis ;
+  services : création/mise à jour prennent en compte les nouveaux champs
+  (mise à jour partielle : `null` = inchangé, comme les champs existants).
+- `GET /api/v1/rides?vehicleId=` : nouveau filtre (historique des courses
+  d'un véhicule), avec `driverId`/`clientId` déjà disponibles.
+
+**Frontend**
+- Formulaires : chauffeur + **secteur** et **catégorie de permis** ;
+  véhicule + **carburant, couleur, échéance assurance, échéance visite
+  technique** ; client + **secteur** et **remarques**.
+- Listes : secteur sous le nom (chauffeurs/clients), couleur·carburant sous
+  le véhicule, colonne **Assurance / visite** (dates passées en rouge),
+  bouton **« Historique des courses »** (icône route) sur les3 listes →
+  `/rides?driverId=|clientId=|vehicleId=` avec bannière « Historique : … »
+  et bouton « Tout afficher ».
+- Aucune fonctionnalité supprimée ; champs tous facultatifs → tests inchangés.

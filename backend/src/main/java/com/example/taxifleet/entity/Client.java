@@ -44,6 +44,14 @@ public class Client {
     @Column(length = 200)
     private String address;
 
+    /** Secteur / quartier (ex. : Ankorondrano) — pas de GPS. */
+    @Column(length = 80)
+    private String sector;
+
+    /** Remarques libres (facturation, préférences…). */
+    @Column(length = 300)
+    private String notes;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ClientStatus status = ClientStatus.ACTIF;
@@ -118,6 +126,22 @@ public class Client {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    public String getSector() {
+        return sector;
+    }
+
+    public void setSector(String sector) {
+        this.sector = sector;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
+    public void setNotes(String notes) {
+        this.notes = notes;
     }
 
     public ClientStatus getStatus() {

@@ -85,10 +85,10 @@ public class RideServiceImpl implements RideService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<RideResponse> list(String q, RideStatus status, RideType rideType,
-                                           Long clientId, Long driverId,
+                                           Long clientId, Long driverId, Long vehicleId,
                                            LocalDateTime from, LocalDateTime to, Pageable pageable) {
         Page<Ride> page = rideRepository.findAll(
-                buildSearchSpecification(q, status, rideType, clientId, driverId, from, to), pageable);
+                buildSearchSpecification(q, status, rideType, clientId, driverId, vehicleId, from, to), pageable);
         return PageResponse.of(page.map(RideMapper::toResponse));
     }
 
@@ -343,7 +343,7 @@ public class RideServiceImpl implements RideService {
     // --- Recherche filtrée -------------------------------------------------
 
     private Specification<Ride> buildSearchSpecification(String q, RideStatus status, RideType rideType,
-                                                         Long clientId, Long driverId,
+                                                         Long clientId, Long driverId, Long vehicleId,
                                                          LocalDateTime from, LocalDateTime to) {
         final String searchText = (q == null || q.isBlank()) ? null : q.trim().toLowerCase();
 
@@ -368,6 +368,9 @@ public class RideServiceImpl implements RideService {
             }
             if (driverId != null) {
                 predicates.add(cb.equal(root.get("driver").get("id"), driverId));
+            }
+            if (vehicleId != null) {
+                predicates.add(cb.equal(root.get("vehicle").get("id"), vehicleId));
             }
             if (from != null) {
                 predicates.add(cb.greaterThanOrEqualTo(root.get("scheduledAt"), from));

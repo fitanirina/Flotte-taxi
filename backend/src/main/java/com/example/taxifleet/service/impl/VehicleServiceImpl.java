@@ -71,6 +71,10 @@ public class VehicleServiceImpl implements VehicleService {
         vehicle.setStatus(request.status() != null ? request.status() : VehicleStatus.DISPONIBLE);
         vehicle.setInServiceDate(request.inServiceDate());
         vehicle.setMaintenanceNotes(request.maintenanceNotes());
+        vehicle.setFuelType(request.fuelType());
+        vehicle.setColor(request.color());
+        vehicle.setInsuranceExpiry(request.insuranceExpiry());
+        vehicle.setInspectionExpiry(request.inspectionExpiry());
         vehicle.setArchived(false);
 
         Vehicle saved = vehicleRepository.save(vehicle);
@@ -117,6 +121,18 @@ public class VehicleServiceImpl implements VehicleService {
         }
         if (request.maintenanceNotes() != null) {
             vehicle.setMaintenanceNotes(request.maintenanceNotes());
+        }
+        if (request.fuelType() != null) {
+            vehicle.setFuelType(request.fuelType());
+        }
+        if (request.color() != null) {
+            vehicle.setColor(request.color());
+        }
+        if (request.insuranceExpiry() != null) {
+            vehicle.setInsuranceExpiry(request.insuranceExpiry());
+        }
+        if (request.inspectionExpiry() != null) {
+            vehicle.setInspectionExpiry(request.inspectionExpiry());
         }
 
         Vehicle saved = vehicleRepository.save(vehicle);

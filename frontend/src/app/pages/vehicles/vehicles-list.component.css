@@ -80,3 +80,19 @@
 }
 
 .chip-ARCHIVED { background: #eeeeee; color: #616161; }
+
+/* Sous-ligne + échéances (lot 9) */
+.sub {
+  font-size: 12px;
+  color: #6f7782;
+}
+
+.echeances div {
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.expired {
+  color: #c0392b;
+  font-weight: 600;
+}

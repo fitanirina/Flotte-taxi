@@ -40,6 +40,16 @@
           <input matInput name="address" [(ngModel)]="address" maxlength="200" />
         </mat-form-field>
 
+        <mat-form-field appearance="outline">
+          <mat-label>Secteur</mat-label>
+          <input matInput name="sector" [(ngModel)]="sector" maxlength="80" placeholder="Ex. : Ankorondrano" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Remarques</mat-label>
+          <textarea matInput name="notes" [(ngModel)]="notes" maxlength="300" rows="2"></textarea>
+        </mat-form-field>
+
         <p class="hint full">
           Au moins un nom ou une raison sociale est requis (avec le téléphone).
         </p>

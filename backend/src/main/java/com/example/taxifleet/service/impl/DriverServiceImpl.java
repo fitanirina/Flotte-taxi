@@ -74,6 +74,8 @@ public class DriverServiceImpl implements DriverService {
         driver.setHireDate(request.hireDate());
         driver.setStatus(request.status() != null ? request.status() : DriverStatus.DISPONIBLE);
         driver.setPhotoUrl(request.photoUrl());
+        driver.setSector(request.sector());
+        driver.setLicenseCategory(request.licenseCategory());
         driver.setVehicle(findVehicleIfProvided(request.vehicleId()));
         driver.setArchived(false);
 
@@ -126,6 +128,12 @@ public class DriverServiceImpl implements DriverService {
         }
         if (request.photoUrl() != null) {
             driver.setPhotoUrl(request.photoUrl());
+        }
+        if (request.sector() != null) {
+            driver.setSector(request.sector());
+        }
+        if (request.licenseCategory() != null) {
+            driver.setLicenseCategory(request.licenseCategory());
         }
 
         Driver saved = driverRepository.save(driver);

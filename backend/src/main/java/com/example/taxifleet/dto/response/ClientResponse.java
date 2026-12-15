@@ -13,5 +13,7 @@ public record ClientResponse(
         String address,
         String status,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt) {
+        LocalDateTime updatedAt,
+        String sector,
+        String notes) {
 }

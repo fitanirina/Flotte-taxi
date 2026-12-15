@@ -6,6 +6,17 @@
   </a>
 </div>
 
+<!-- Filtre historique (posé depuis une fiche) -->
+@if (historyFilter; as hf) {
+  <div class="history-banner">
+    <mat-icon>history</mat-icon>
+    <span>
+      Historique : <strong>{{ hf.label }}</strong> — {{ hf.kind === 'driver' ? 'courses du chauffeur' : hf.kind === 'client' ? 'courses du client' : 'courses du véhicule' }}
+    </span>
+    <button mat-stroked-button type="button" (click)="clearHistory()">Tout afficher</button>
+  </div>
+}
+
 <!-- Filtres -->
 <div class="filters">
   <mat-form-field appearance="outline" class="grow">

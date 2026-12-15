@@ -25,7 +25,8 @@ public final class DriverMapper {
                 driver.isArchived(),
                 toVehicleSummary(driver.getVehicle()),
                 driver.getCreatedAt(),
-                driver.getUpdatedAt());
+                driver.getUpdatedAt(),
+                driver.getSector(), driver.getLicenseCategory());
     }
 
     private static DriverResponse.VehicleSummary toVehicleSummary(Vehicle vehicle) {

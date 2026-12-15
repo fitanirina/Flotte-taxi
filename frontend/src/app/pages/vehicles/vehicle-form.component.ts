@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { VehicleResponse } from '../../core/models';
+import { FUEL_TYPE_LABELS } from '../../core/labels';
 
 /** Création / édition d'un véhicule (POST ou PUT /api/v1/vehicles). */
 @Component({
@@ -44,6 +45,12 @@ export class VehicleFormComponent implements OnInit {
   status = 'DISPONIBLE';
   inServiceDate = '';
   maintenanceNotes = '';
+  fuelType = '';
+  color = '';
+  insuranceExpiry = '';
+  inspectionExpiry = '';
+  fuelTypeOptions = Object.keys(FUEL_TYPE_LABELS);
+  fuelTypeLabels = FUEL_TYPE_LABELS;
 
   get isEdit(): boolean {
     return this.vehicleId !== null;
@@ -63,6 +70,10 @@ export class VehicleFormComponent implements OnInit {
           this.mileage = vehicle.mileage;
           this.inServiceDate = vehicle.inServiceDate ?? '';
           this.maintenanceNotes = vehicle.maintenanceNotes ?? '';
+          this.fuelType = vehicle.fuelType ?? '';
+          this.color = vehicle.color ?? '';
+          this.insuranceExpiry = vehicle.insuranceExpiry ?? '';
+          this.inspectionExpiry = vehicle.inspectionExpiry ?? '';
           this.loaded.set(true);
         },
         error: () => this.router.navigate(['/vehicles']),
@@ -98,6 +109,10 @@ export class VehicleFormComponent implements OnInit {
       mileage: this.mileage ?? 0,
       inServiceDate: this.inServiceDate || null,
       maintenanceNotes: this.maintenanceNotes.trim() || null,
+      fuelType: this.fuelType || null,
+      color: this.color.trim() || null,
+      insuranceExpiry: this.insuranceExpiry || null,
+      inspectionExpiry: this.inspectionExpiry || null,
     };
     if (!this.isEdit) {
       body['status'] = this.status;

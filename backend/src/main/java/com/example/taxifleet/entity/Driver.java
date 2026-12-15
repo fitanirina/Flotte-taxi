@@ -59,6 +59,14 @@ public class Driver {
     @Column(name = "photo_url", length = 300)
     private String photoUrl;
 
+    /** Secteur / quartier d'intervention (ex. : Analakely) — pas de GPS. */
+    @Column(length = 80)
+    private String sector;
+
+    /** Catégorie de permis (B, C, D…). */
+    @Column(name = "license_category", length = 10)
+    private String licenseCategory;
+
     /** Véhicule associé (chargement paresseux). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehicle_id", unique = true)
@@ -162,6 +170,22 @@ public class Driver {
 
     public void setPhotoUrl(String photoUrl) {
         this.photoUrl = photoUrl;
+    }
+
+    public String getSector() {
+        return sector;
+    }
+
+    public void setSector(String sector) {
+        this.sector = sector;
+    }
+
+    public String getLicenseCategory() {
+        return licenseCategory;
+    }
+
+    public void setLicenseCategory(String licenseCategory) {
+        this.licenseCategory = licenseCategory;
     }
 
     public Vehicle getVehicle() {

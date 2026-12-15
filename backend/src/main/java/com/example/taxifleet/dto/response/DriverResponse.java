@@ -18,7 +18,9 @@ public record DriverResponse(
         boolean archived,
         VehicleSummary vehicle,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt) {
+        LocalDateTime updatedAt,
+        String sector,
+        String licenseCategory) {
 
     /** Résumé du véhicule associé (évite d'envoyer toute l'entité). */
     public record VehicleSummary(Long id, String plateNumber, String brand,

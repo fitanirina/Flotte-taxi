@@ -62,10 +62,11 @@ public class RideController {
             @RequestParam(required = false) RideType rideType,
             @RequestParam(required = false) Long clientId,
             @RequestParam(required = false) Long driverId,
+            @RequestParam(required = false) Long vehicleId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
             @PageableDefault(size = 20, sort = "scheduledAt") Pageable pageable) {
-        return ResponseEntity.ok(rideService.list(q, status, rideType, clientId, driverId, from, to, pageable));
+        return ResponseEntity.ok(rideService.list(q, status, rideType, clientId, driverId, vehicleId, from, to, pageable));
     }
 
     /** Fiche détaillée : course + historique des changements de statut. */

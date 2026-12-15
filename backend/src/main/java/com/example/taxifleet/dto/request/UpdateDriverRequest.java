@@ -18,5 +18,7 @@ public record UpdateDriverRequest(
         LocalDate hireDate,
         @Size(max = 300) String photoUrl,
         /** Véhicule associé (un identifiant seul est pris en compte). */
-        Long vehicleId) {
+        Long vehicleId,
+        @Size(max = 80) String sector,
+        @Size(max = 10) String licenseCategory) {
 }

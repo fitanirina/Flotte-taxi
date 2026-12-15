@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { PageResponse, RideResponse } from '../../core/models';
 import {
@@ -36,12 +36,16 @@ import {
 export class RidesListComponent implements OnInit {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
   rides = signal<RideResponse[]>([]);
   total = signal(0);
   page = signal(0);
   size = 20;
   loading = signal(false);
+  /** Filtre « historique » posé depuis une fiche (chauffeur/client/véhicule). */
+  historyFilter: { kind: 'driver' | 'client' | 'vehicle'; id: number; label: string } | null = null;
 
   // Filtres (appliqués avec « Rechercher »)
   q = '';
@@ -62,6 +66,30 @@ export class RidesListComponent implements OnInit {
   isAdminLike = this.auth.hasAnyRole(['ADMIN', 'MANAGER']);
 
   ngOnInit(): void {
+    // Arrivée depuis « Historique » d'une fiche : ?driverId= / ?clientId= / ?vehicleId=
+    const qp = this.route.snapshot.queryParamMap;
+    const driverId = qp.get('driverId');
+    const clientId = qp.get('clientId');
+    const vehicleId = qp.get('vehicleId');
+    if (driverId) {
+      this.historyFilter = {
+        kind: 'driver',
+        id: Number(driverId),
+        label: qp.get('driverLabel') ?? `chauffeur #${driverId}`,
+      };
+    } else if (clientId) {
+      this.historyFilter = {
+        kind: 'client',
+        id: Number(clientId),
+        label: qp.get('clientLabel') ?? `client #${clientId}`,
+      };
+    } else if (vehicleId) {
+      this.historyFilter = {
+        kind: 'vehicle',
+        id: Number(vehicleId),
+        label: qp.get('vehicleLabel') ?? `véhicule #${vehicleId}`,
+      };
+    }
     this.load();
   }
 
@@ -80,6 +108,9 @@ export class RidesListComponent implements OnInit {
     if (this.rideType) {
       params = params.set('rideType', this.rideType);
     }
+    if (this.historyFilter) {
+      params = params.set(`${this.historyFilter.kind}Id`, this.historyFilter.id);
+    }
     if (this.from) {
       params = params.set('from', this.from + ':00');
     }
@@ -96,6 +127,13 @@ export class RidesListComponent implements OnInit {
         },
         error: () => this.loading.set(false),
       });
+  }
+
+  /** Retire le filtre « historique » et rejoint la liste complète. */
+  clearHistory(): void {
+    this.historyFilter = null;
+    this.router.navigate(['/rides']);
+    this.search();
   }
 
   /** Applique les filtres depuis le début de la liste. */

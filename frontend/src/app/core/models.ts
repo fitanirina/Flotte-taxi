@@ -244,6 +244,8 @@ export interface DriverResponse {
   vehicle: DriverVehicleSummary | null;
   createdAt: string;
   updatedAt: string;
+  sector: string | null;
+  licenseCategory: string | null;
 }
 
 /** Véhicule renvoyé par l'API. */
@@ -261,6 +263,10 @@ export interface VehicleResponse {
   archived: boolean;
   createdAt: string;
   updatedAt: string;
+  fuelType: string | null;
+  color: string | null;
+  insuranceExpiry: string | null;
+  inspectionExpiry: string | null;
 }
 
 /** Client renvoyé par l'API. */
@@ -275,6 +281,8 @@ export interface ClientResponse {
   status: string;
   createdAt: string;
   updatedAt: string;
+  sector: string | null;
+  notes: string | null;
 }
 
 // === Disponibilité ==========================================================

@@ -31,6 +31,27 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline">
+          <mat-label>Secteur d'intervention</mat-label>
+          <input
+            matInput
+            name="sector"
+            [(ngModel)]="sector"
+            maxlength="80"
+            placeholder="Ex. : Analakely, Ankorondrano, Ivato"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Catégorie de permis</mat-label>
+          <mat-select name="licenseCategory" [(ngModel)]="licenseCategory">
+            <mat-option value="">—</mat-option>
+            @for (c of licenseCategories; track c) {
+              <mat-option [value]="c">{{ c }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
           <mat-label>Numéro de permis *</mat-label>
           <input matInput name="licenseNumber" [(ngModel)]="licenseNumber" required maxlength="50" />
         </mat-form-field>

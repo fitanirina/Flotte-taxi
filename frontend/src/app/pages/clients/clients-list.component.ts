@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -29,6 +29,7 @@ import { CLIENT_STATUS_LABELS } from '../../core/labels';
 })
 export class ClientsListComponent implements OnInit {
   private http = inject(HttpClient);
+  private router = inject(Router);
 
   clients = signal<ClientResponse[]>([]);
   total = signal(0);
@@ -43,6 +44,16 @@ export class ClientsListComponent implements OnInit {
     label,
   }));
   labels = CLIENT_STATUS_LABELS;
+
+  /** Historique des courses du client (filtre serveur réel). */
+  history(client: ClientResponse): void {
+    this.router.navigate(['/rides'], {
+      queryParams: {
+        clientId: client.id,
+        clientLabel: this.displayName(client),
+      },
+    });
+  }
 
   ngOnInit(): void {
     this.load();

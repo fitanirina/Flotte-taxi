@@ -1,7 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { FUEL_TYPE_LABELS } from '../../core/labels';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -34,6 +35,8 @@ import { VehicleHistoryDialog } from './vehicle-history.dialog';
 })
 export class VehiclesListComponent implements OnInit {
   private http = inject(HttpClient);
+  private router = inject(Router);
+  fuelLabels = FUEL_TYPE_LABELS;
   private dialog = inject(MatDialog);
 
   vehicles = signal<VehicleResponse[]>([]);
@@ -51,6 +54,25 @@ export class VehiclesListComponent implements OnInit {
   }));
   labels = VEHICLE_STATUS_LABELS;
   formatDate = formatDate;
+
+  /** Échéance passée → affichage d'alerte. */
+  isExpired(date: string | null): boolean {
+    return !!date && date < this.today();
+  }
+
+  private today(): string {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  /** Historique des courses du véhicule (filtre serveur réel). */
+  history(vehicle: VehicleResponse): void {
+    this.router.navigate(['/rides'], {
+      queryParams: {
+        vehicleId: vehicle.id,
+        vehicleLabel: `${vehicle.brand} ${vehicle.model} · ${vehicle.plateNumber}`,
+      },
+    });
+  }
 
   ngOnInit(): void {
     this.load();

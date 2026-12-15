@@ -53,6 +53,8 @@ public class ClientServiceImpl implements ClientService {
         client.setPhone(request.phone());
         client.setEmail(blankToNull(request.email()));
         client.setAddress(blankToNull(request.address()));
+        client.setSector(blankToNull(request.sector()));
+        client.setNotes(blankToNull(request.notes()));
         client.setStatus(ClientStatus.ACTIF);
 
         validateIdentity(client);
@@ -83,6 +85,12 @@ public class ClientServiceImpl implements ClientService {
         }
         if (request.address() != null) {
             client.setAddress(blankToNull(request.address()));
+        }
+        if (request.sector() != null) {
+            client.setSector(blankToNull(request.sector()));
+        }
+        if (request.notes() != null) {
+            client.setNotes(blankToNull(request.notes()));
         }
 
         validateIdentity(client);

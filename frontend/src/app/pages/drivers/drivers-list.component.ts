@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -35,6 +35,7 @@ import {
 })
 export class DriversListComponent implements OnInit {
   private http = inject(HttpClient);
+  private router = inject(Router);
 
   drivers = signal<DriverResponse[]>([]);
   total = signal(0);
@@ -53,6 +54,16 @@ export class DriversListComponent implements OnInit {
   licenseOptions = LICENSE_FILTERS;
   labels = DRIVER_STATUS_LABELS;
   formatDate = formatDate;
+
+  /** Historique des courses du chauffeur (filtre serveur réel). */
+  history(driver: DriverResponse): void {
+    this.router.navigate(['/rides'], {
+      queryParams: {
+        driverId: driver.id,
+        driverLabel: `${driver.firstName} ${driver.lastName}`,
+      },
+    });
+  }
 
   ngOnInit(): void {
     this.load();

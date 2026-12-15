@@ -16,7 +16,7 @@ public interface RideService {
 
     /** Liste filtrée : recherche texte, statut, client, chauffeur, période. */
     PageResponse<RideResponse> list(String q, RideStatus status, RideType rideType,
-                                    Long clientId, Long driverId,
+                                    Long clientId, Long driverId, Long vehicleId,
                                     LocalDateTime from, LocalDateTime to, Pageable pageable);
 
     /** Fiche détaillée : course + historique des statuts. */

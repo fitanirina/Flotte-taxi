@@ -50,6 +50,9 @@ export class DriverFormComponent implements OnInit {
   status = 'DISPONIBLE';
   photoUrl = '';
   vehicleId: number | null = null;
+  sector = '';
+  licenseCategory = '';
+  licenseCategories = ['B', 'C', 'D'];
 
   get isEdit(): boolean {
     return this.driverId !== null;
@@ -78,6 +81,8 @@ export class DriverFormComponent implements OnInit {
           this.hireDate = ''; // l'embauche n'est modifiable qu'à la création
           this.photoUrl = driver.photoUrl ?? '';
           this.vehicleId = driver.vehicle?.id ?? null;
+          this.sector = driver.sector ?? '';
+          this.licenseCategory = driver.licenseCategory ?? '';
           this.loaded.set(true);
         },
         error: () => this.router.navigate(['/drivers']),
@@ -112,6 +117,8 @@ export class DriverFormComponent implements OnInit {
       licenseExpiryDate: this.licenseExpiryDate,
       photoUrl: this.photoUrl.trim() || null,
       vehicleId: this.vehicleId,
+      sector: this.sector.trim() || null,
+      licenseCategory: this.licenseCategory || null,
     };
     if (!this.isEdit) {
       body['hireDate'] = this.hireDate;

@@ -25,7 +25,11 @@ public final class VehicleMapper {
                 vehicle.getMaintenanceNotes(),
                 vehicle.isArchived(),
                 vehicle.getCreatedAt(),
-                vehicle.getUpdatedAt());
+                vehicle.getUpdatedAt(),
+                vehicle.getFuelType() != null ? vehicle.getFuelType().name() : null,
+                vehicle.getColor(),
+                vehicle.getInsuranceExpiry(),
+                vehicle.getInspectionExpiry());
     }
 
     public static VehicleHistoryResponse toHistoryResponse(VehicleHistory history) {

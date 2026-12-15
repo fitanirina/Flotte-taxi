@@ -47,6 +47,9 @@
             <a [routerLink]="['/clients', client.id, 'edit']" class="link">
               {{ displayName(client) }}
             </a>
+            @if (client.sector) {
+              <div class="sub">{{ client.sector }}</div>
+            }
           </td>
           <td>{{ client.phone }}</td>
           <td>{{ client.email || '—' }}</td>
@@ -55,6 +58,9 @@
             <span [class]="statusClass(client.status)">{{ labels[client.status] }}</span>
           </td>
           <td class="actions">
+            <button mat-icon-button (click)="history(client)" title="Historique des courses">
+              <mat-icon>route</mat-icon>
+            </button>
             <a mat-icon-button [routerLink]="['/clients', client.id, 'edit']" title="Modifier">
               <mat-icon>edit</mat-icon>
             </a>

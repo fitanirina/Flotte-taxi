@@ -42,6 +42,7 @@
         <th>Places</th>
         <th>Kilométrage</th>
         <th>Mise en service</th>
+        <th>Assurance / visite</th>
         <th>Statut</th>
         <th>Actions</th>
       </tr>
@@ -55,11 +56,26 @@
               <span class="chip chip-ARCHIVED">archivé</span>
             }
           </td>
-          <td>{{ vehicle.brand }} {{ vehicle.model }}</td>
+          <td>
+            {{ vehicle.brand }} {{ vehicle.model }}
+            @if (vehicle.color || vehicle.fuelType) {
+              <div class="sub">
+                {{ vehicle.color }}@if (vehicle.fuelType) { · {{ fuelLabels[vehicle.fuelType] }} }
+              </div>
+            }
+          </td>
           <td>{{ vehicle.modelYear }}</td>
           <td>{{ vehicle.capacity }}</td>
           <td>{{ vehicle.mileage ?? 0 }} km</td>
           <td>{{ formatDate(vehicle.inServiceDate) }}</td>
+          <td class="echeances">
+            <div [class.expired]="isExpired(vehicle.insuranceExpiry)">
+              Ass. {{ formatDate(vehicle.insuranceExpiry) }}
+            </div>
+            <div [class.expired]="isExpired(vehicle.inspectionExpiry)">
+              VT {{ formatDate(vehicle.inspectionExpiry) }}
+            </div>
+          </td>
           <td>
             <mat-form-field appearance="outline" class="status-select">
               <mat-select
@@ -74,7 +90,10 @@
             </mat-form-field>
           </td>
           <td class="actions">
-            <button mat-icon-button (click)="showHistory(vehicle)" title="Historique">
+            <button mat-icon-button (click)="history(vehicle)" title="Ses courses">
+              <mat-icon>route</mat-icon>
+            </button>
+            <button mat-icon-button (click)="showHistory(vehicle)" title="Historique des statuts">
               <mat-icon>history</mat-icon>
             </button>
             <a mat-icon-button [routerLink]="['/vehicles', vehicle.id, 'edit']" title="Modifier">
@@ -93,7 +112,7 @@
         </tr>
       } @empty {
         <tr>
-          <td colspan="8" class="empty">Aucun véhicule trouvé</td>
+          <td colspan="9" class="empty">Aucun véhicule trouvé</td>
         </tr>
       }
     </tbody>

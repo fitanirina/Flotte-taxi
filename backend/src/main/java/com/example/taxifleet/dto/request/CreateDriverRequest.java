@@ -21,5 +21,9 @@ public record CreateDriverRequest(
         DriverStatus status,
         @Size(max = 300) String photoUrl,
         /** Véhicule associé (optionnel). */
-        Long vehicleId) {
+        Long vehicleId,
+        /** Secteur / quartier d'intervention (facultatif). */
+        @Size(max = 80) String sector,
+        /** Catégorie de permis (B, C, D…). */
+        @Size(max = 10) String licenseCategory) {
 }

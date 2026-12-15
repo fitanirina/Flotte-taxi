@@ -1,5 +1,6 @@
 package com.example.taxifleet.dto.request;
 
+import com.example.taxifleet.entity.FuelType;
 import com.example.taxifleet.entity.VehicleStatus;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -21,5 +22,10 @@ public record CreateVehicleRequest(
         /** Statut initial (optionnel : DISPONIBLE par défaut). */
         VehicleStatus status,
         LocalDate inServiceDate,
-        @Size(max = 500) String maintenanceNotes) {
+        @Size(max = 500) String maintenanceNotes,
+        /** Carburant (optionnel). */
+        FuelType fuelType,
+        @Size(max = 30) String color,
+        LocalDate insuranceExpiry,
+        LocalDate inspectionExpiry) {
 }

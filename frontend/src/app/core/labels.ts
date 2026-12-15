@@ -95,3 +95,11 @@ export const MOBILE_MONEY_LABELS: Record<string, string> = {
   ORANGE_MONEY: 'Orange Money',
   AIRTEL_MONEY: 'Airtel Money',
 };
+
+/** Carburants des véhicules. */
+export const FUEL_TYPE_LABELS: Record<string, string> = {
+  ESSENCE: 'Essence',
+  DIESEL: 'Diesel',
+  HYBRIDE: 'Hybride',
+  ELECTRIQUE: 'Électrique',
+};
