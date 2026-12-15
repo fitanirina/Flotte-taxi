@@ -402,7 +402,8 @@ conflits sont calculés à partir des courses existantes)
   le même véhicule.
 - Règle de durée **identique à l'attribution** (`AssignmentServiceImpl`) :
   distance ×2 min (30 km/h), minimum30 min,60 min si distance inconnue —
-  **aucun GPS** ; la durée affichée est une estimation d'规划.
+  **aucun GPS** ; la durée affichée est une estimation de planification,
+  jamais une mesure réelle.
 
 **Frontend — page `/planning` (nav « Planning », tous les rôles)**
 - Calendrier mensuel (lundi en premier, mois précédent/suivant,
