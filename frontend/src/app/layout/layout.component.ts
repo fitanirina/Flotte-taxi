@@ -70,6 +70,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
   nav: NavItem[] = [
     { label: 'Tableau de bord', icon: 'dashboard', path: '/dashboard', roles: ALL },
     { label: 'Courses', icon: 'local_taxi', path: '/rides', roles: ALL },
+    { label: 'Planning', icon: 'calendar_month', path: '/planning', roles: ALL },
     { label: 'Chauffeurs', icon: 'badge', path: '/drivers', roles: OPS },
     { label: 'Véhicules', icon: 'directions_car', path: '/vehicles', roles: OPS },
     { label: 'Clients', icon: 'people', path: '/clients', roles: OPS },

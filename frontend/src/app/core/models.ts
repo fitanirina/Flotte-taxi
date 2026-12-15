@@ -414,3 +414,25 @@ export interface ProfitabilityResponse {
     profit: number;
   }[];
 }
+
+// === Lot 12 : planning + conflits =========================================
+
+/** Créneau estimé d'une course dans un conflit. */
+export interface PlanningRideSlot {
+  id: number;
+  reference: string;
+  driverLabel: string | null;
+  vehiclePlate: string | null;
+  scheduledAt: string;
+  estimatedEnd: string;
+  status: string;
+}
+
+/** Conflit de planning : chevauchement attribué (chauffeur et/ou véhicule). */
+export interface PlanningConflictResponse {
+  conflictType: 'DRIVER' | 'VEHICLE' | 'BOTH';
+  rideA: PlanningRideSlot;
+  rideB: PlanningRideSlot;
+  overlapStart: string;
+  overlapEnd: string;
+}

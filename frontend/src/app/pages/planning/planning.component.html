@@ -1,0 +1,79 @@
+<div class="page-header">
+  <h1>Planning</h1>
+  <div class="month-nav">
+    <button mat-icon-button type="button" title="Mois précédent" (click)="prevMonth()">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+    <span class="month-label">{{ monthLabel }}</span>
+    <button mat-icon-button type="button" title="Mois suivant" (click)="nextMonth()">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+    <button mat-stroked-button type="button" (click)="goToday()">Aujourd'hui</button>
+  </div>
+</div>
+
+<!-- Conflits détectés côté serveur -->
+@if (conflicts().length > 0) {
+  <div class="conflicts-panel">
+    <h2 class="conflicts-title">
+      <mat-icon>warning</mat-icon>
+      Conflits de planning — {{ conflicts().length }}
+    </h2>
+    @for (c of conflicts(); track c.rideA.id + '-' + c.rideB.id) {
+      <div class="conflict-item" [class.type-both]="c.conflictType === 'BOTH'">
+        <div class="conflict-head">
+          <span class="conflict-who">{{ whoLabel(c) }}</span>
+          <span class="conflict-overlap">
+            Chevauchement {{ overlapMinutes(c) }} min —
+            {{ formatDateTime(c.overlapStart) }} → {{ formatDateTime(c.overlapEnd) }}
+          </span>
+        </div>
+        <div class="conflict-rides">
+          <button class="ride-ref" type="button" (click)="openRideId(c.rideA.id)">
+            {{ c.rideA.reference }} · {{ formatDateTime(c.rideA.scheduledAt) }}
+          </button>
+          <span class="vs">↔</span>
+          <button class="ride-ref" type="button" (click)="openRideId(c.rideB.id)">
+            {{ c.rideB.reference }} · {{ formatDateTime(c.rideB.scheduledAt) }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+<!-- Calendrier -->
+<div class="calendar">
+  <div class="cal-head">
+    @for (d of ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']; track d) {
+      <div class="cal-dow">{{ d }}</div>
+    }
+  </div>
+  <div class="cal-grid">
+    @for (cell of cells; track $index) {
+      @if (cell) {
+        <div class="cal-cell" [class.today]="isToday(cell.date)">
+          <div class="cell-day">{{ cell.day }}</div>
+          <div class="cell-rides">
+            @for (r of cell.rides; track r.id) {
+              <button
+                [class]="statusClass(r)"
+                [title]="rideTitle(r)"
+                type="button"
+                (click)="openRide(r)"
+              >
+                {{ r.scheduledAt.slice(11, 16) }} {{ r.reference }}
+              </button>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="cal-cell blank"></div>
+      }
+    }
+  </div>
+</div>
+
+@if (loading()) {
+  <p class="loading">Chargement…</p>
+}

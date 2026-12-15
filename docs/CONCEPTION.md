@@ -385,3 +385,31 @@ Comportements : erreurs de formulaire près des champs, confirmations Material p
   pastilles colorées et **date en retard en rouge** ;
 - Statistiques : carte **« Rentabilité par véhicule »** (CA, dépenses,
   marge — marge négative en rouge + total CA − dépenses).
+
+## Lot 12 — Planning + conflits
+
+**Base — `V7__flotta_lot12.sql`** (aucune modification de schéma : les
+conflits sont calculés à partir des courses existantes)
+- Conflit de démonstration : `C-2026-000013` (11/12 15:45, ANALAKELY →
+  ISORAKA) partage chauffeur **et** véhicule avec `C-2026-000006`
+  (15:30 → fin estimée 16:00) → chevauchement **BOTH de15 minutes**,
+  visible dès l'ouverture de la page Planning.
+
+**Backend**
+- `GET /api/v1/planning/conflicts?from=&to=` (tous rôles ; un USER ne
+  voit que les conflits de ses courses) : paires de courses
+  `ASSIGNEE`/`EN_COURS` qui se chevauchent sur le même chauffeur et/ou
+  le même véhicule.
+- Règle de durée **identique à l'attribution** (`AssignmentServiceImpl`) :
+  distance ×2 min (30 km/h), minimum30 min,60 min si distance inconnue —
+  **aucun GPS** ; la durée affichée est une estimation d'规划.
+
+**Frontend — page `/planning` (nav « Planning », tous les rôles)**
+- Calendrier mensuel (lundi en premier, mois précédent/suivant,
+  « Aujourd'hui ») : créneaux colorés par statut, cliquables vers la
+  fiche course ; jour courant encadré.
+- Panneau **« Conflits de planning »** (fond rouge, au-dessus du
+  calendrier) : type (chauffeur / véhicule / les deux), fenêtre de
+  chevauchement en minutes, les deux courses cliquables.
+- Données réelles via `GET /rides?from=&to=` (même période) + endpoint
+  de conflits ;(USER : filtré côté serveur).
