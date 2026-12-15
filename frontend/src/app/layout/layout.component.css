@@ -1,62 +1,458 @@
-.app-container {
-  height: 100vh;
+/* =====================================================================
+   Coquille FLOTTA : barre latérale bleu nuit réductible + topbar
+   (recherche globale, cloche, profil). Design « SaaS pro ».
+   ===================================================================== */
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f6f8;
 }
 
-.app-sidenav {
-  width: 240px;
-  background: #fff;
-  border-right: 1px solid #e0e0e0;
+/* --- Barre latérale --------------------------------------------------- */
+.sidebar {
+  width: 232px;
+  flex-shrink: 0;
+  background: #21262e;
+  color: #f5f6f8;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  transition: width 0.18s ease;
+  z-index: 40;
+}
+
+.sidebar.collapsed {
+  width: 68px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 16px;
-  font-size: 18px;
-  font-weight: 500;
-  color: #3f51b5;
+  gap: 10px;
+  padding: 14px 14px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  min-height: 58px;
 }
 
-.app-toolbar {
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  color: #f5f6f8;
+}
+
+.collapse-btn {
+  margin-left: auto;
+  background: transparent;
+  border: 0;
+  color: #8b96a3;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+}
+
+.collapse-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f5f6f8;
+}
+
+.collapse-btn mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.sidebar.collapsed .brand {
+  justify-content: center;
+  padding: 14px 8px 12px;
+}
+
+.sidebar.collapsed .collapse-btn {
+  display: none;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 8px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  color: #b9c2cc;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.nav-item mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5f6f8;
+}
+
+.nav-item.active {
+  background: #17324d;
+  color: #ffffff;
+}
+
+.sidebar.collapsed .nav-item {
+  justify-content: center;
+  padding: 9px;
+}
+
+.sidebar.collapsed .nav-label {
+  display: none;
+}
+
+.sidebar-foot {
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.foot-role {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8b96a3;
+}
+
+/* --- Zone principale -------------------------------------------------- */
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 20px;
+  background: #ffffff;
+  border-bottom: 1px solid #e4e7eb;
 }
 
-.toolbar-title {
-  font-size: 16px;
+.burger {
+  display: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  color: #21262e;
 }
 
-.spacer {
+.topbar-spacer {
   flex: 1;
 }
 
-.user-info {
+/* Recherche globale */
+.search {
+  position: relative;
+  flex: 1;
+  max-width: 460px;
+  min-width: 160px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #6f7782;
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px 0 34px;
+  border: 1px solid #d7dbe0;
+  border-radius: 6px;
+  background: #f5f6f8;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: #21262e;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.search-input:focus {
+  border-color: #17324d;
+  background: #ffffff;
+}
+
+.search-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #e4e7eb;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+  overflow: hidden;
+  z-index: 60;
+}
+
+.search-result {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-right: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #f0f2f4;
+  font-size: 13px;
+  font-family: inherit;
+  color: #21262e;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-result:last-child {
+  border-bottom: 0;
+}
+
+.search-result:hover {
+  background: #f5f6f8;
+}
+
+.search-result mat-icon {
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+  color: #17324d;
+}
+
+.search-result span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-empty {
+  padding: 12px;
+  font-size: 13px;
+  color: #6f7782;
+}
+
+/* Cloche */
+.icon-btn {
+  position: relative;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 7px;
+  cursor: pointer;
+  color: #454c55;
+  display: flex;
+  align-items: center;
+}
+
+.icon-btn:hover {
+  background: #f5f6f8;
+  border-color: #e4e7eb;
+}
+
+.badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: #c0392b;
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* Chip profil */
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  background: #ffffff;
+  border: 1px solid #d7dbe0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  color: #21262e;
+  max-width: 220px;
+}
+
+.user-chip:hover {
+  background: #f5f6f8;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #17324d;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.avatar.large {
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
 }
 
 .user-name {
-  font-size: 14px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.role-badge {
+.chip-arrow {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #6f7782;
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e4e7eb;
+  margin-bottom: 4px;
+}
+
+.profile-id {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.profile-id strong {
+  font-size: 13.5px;
+  color: #17324d;
+}
+
+.profile-id span {
   font-size: 12px;
-  padding: 2px 10px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.2);
+  color: #6f7782;
 }
 
-.page {
-  padding: 24px;
-  background: #f5f6fa;
-  min-height: calc(100vh - 64px);
+/* Contenu */
+.content {
+  flex: 1;
+  padding: 20px;
+  min-width: 0;
 }
 
-.active-link {
-  background: #eef0ff;
-  color: #3f51b5;
+/* Fond mobile */
+.mobile-backdrop {
+  display: none;
+}
+
+/* --- Responsive ------------------------------------------------------- */
+@media (max-width: 900px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: 0 0 24px rgba(16, 24, 40, 0.25);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  /* En mobile, la barre reste dépliée quand elle est ouverte */
+  .sidebar.collapsed {
+    width: 232px;
+  }
+
+  .sidebar.collapsed .nav-item {
+    justify-content: flex-start;
+    padding: 9px 12px;
+  }
+
+  .sidebar.collapsed .nav-label {
+    display: inline;
+  }
+
+  .sidebar.collapsed .brand {
+    justify-content: flex-start;
+    padding: 14px 14px 12px;
+  }
+
+  .sidebar.collapsed .collapse-btn {
+    display: flex;
+  }
+
+  .mobile-backdrop.visible {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 24, 40, 0.45);
+    z-index: 35;
+  }
+
+  .burger {
+    display: flex;
+  }
+
+  .user-name {
+    display: none;
+  }
+
+  .content {
+    padding: 14px;
+  }
 }

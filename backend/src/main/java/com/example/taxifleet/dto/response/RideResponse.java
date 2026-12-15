@@ -29,7 +29,10 @@ public record RideResponse(
         LocalDateTime assignedAt,
         LocalDateTime startedAt,
         LocalDateTime finishedAt,
-        LocalDateTime cancelledAt) {
+        LocalDateTime cancelledAt,
+        String rideType,
+        String paymentMethod,
+        String paymentOperator) {
 
     public record ClientSummary(Long id, String firstName, String lastName,
                                 String companyName, String phone) {

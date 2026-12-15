@@ -11,6 +11,9 @@ import com.example.taxifleet.entity.CommissionType;
 import com.example.taxifleet.entity.Driver;
 import com.example.taxifleet.entity.DriverStatus;
 import com.example.taxifleet.entity.FinanceSetting;
+import com.example.taxifleet.entity.MobileMoneyOperator;
+import com.example.taxifleet.entity.PaymentMethod;
+import com.example.taxifleet.entity.RideType;
 import com.example.taxifleet.entity.Ride;
 import com.example.taxifleet.entity.RideStatus;
 import com.example.taxifleet.entity.RideStatusHistory;
@@ -81,10 +84,11 @@ public class RideServiceImpl implements RideService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<RideResponse> list(String q, RideStatus status, Long clientId, Long driverId,
+    public PageResponse<RideResponse> list(String q, RideStatus status, RideType rideType,
+                                           Long clientId, Long driverId,
                                            LocalDateTime from, LocalDateTime to, Pageable pageable) {
         Page<Ride> page = rideRepository.findAll(
-                buildSearchSpecification(q, status, clientId, driverId, from, to), pageable);
+                buildSearchSpecification(q, status, rideType, clientId, driverId, from, to), pageable);
         return PageResponse.of(page.map(RideMapper::toResponse));
     }
 
@@ -115,6 +119,7 @@ public class RideServiceImpl implements RideService {
         ride.setPassengers(request.passengers());
         ride.setEstimatedFare(request.estimatedFare());
         ride.setStatus(RideStatus.EN_ATTENTE);
+        ride.setRideType(request.rideType() != null ? request.rideType() : RideType.COURSE_IMMEDIATE);
         ride.setCreatedBy(currentUser());
 
         Ride saved = rideRepository.save(ride);
@@ -191,6 +196,19 @@ public class RideServiceImpl implements RideService {
         ride.setCommissionAmount(commission);
         ride.setDriverIncome(driverIncome);
         ride.setActualDistanceKm(request.actualDistanceKm());
+
+        // Paiement relevé à l'achèvement : Mobile Money exige un opérateur
+        if (request.paymentMethod() == PaymentMethod.MOBILE_MONEY && request.paymentOperator() == null) {
+            throw new BusinessException(
+                    "Précisez l'opérateur Mobile Money (MVola, Orange Money ou Airtel Money)");
+        }
+        if (request.paymentOperator() != null && request.paymentMethod() != PaymentMethod.MOBILE_MONEY) {
+            throw new BusinessException(
+                    "Un opérateur Mobile Money n'est valable qu'avec le mode MOBILE_MONEY");
+        }
+        ride.setPaymentMethod(request.paymentMethod());
+        ride.setPaymentOperator(request.paymentOperator());
+
         ride.setFinishedAt(now);
 
         // Libération des ressources
@@ -324,7 +342,7 @@ public class RideServiceImpl implements RideService {
 
     // --- Recherche filtrée -------------------------------------------------
 
-    private Specification<Ride> buildSearchSpecification(String q, RideStatus status,
+    private Specification<Ride> buildSearchSpecification(String q, RideStatus status, RideType rideType,
                                                          Long clientId, Long driverId,
                                                          LocalDateTime from, LocalDateTime to) {
         final String searchText = (q == null || q.isBlank()) ? null : q.trim().toLowerCase();
@@ -341,6 +359,9 @@ public class RideServiceImpl implements RideService {
             }
             if (status != null) {
                 predicates.add(cb.equal(root.get("status"), status));
+            }
+            if (rideType != null) {
+                predicates.add(cb.equal(root.get("rideType"), rideType));
             }
             if (clientId != null) {
                 predicates.add(cb.equal(root.get("client").get("id"), clientId));

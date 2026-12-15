@@ -7,8 +7,16 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '../../core/auth.service';
-import { RIDE_STATUS_LABELS, formatDateTime, formatMga } from '../../core/labels';
+import {
+  MOBILE_MONEY_LABELS,
+  PAYMENT_METHOD_LABELS,
+  RIDE_STATUS_LABELS,
+  RIDE_TYPE_LABELS,
+  formatDateTime,
+  formatMga,
+} from '../../core/labels';
 import {
   CandidateResponse,
   RideDetailResponse,
@@ -31,6 +39,7 @@ import {
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     MatButtonModule,
     MatIconModule,
   ],
@@ -54,6 +63,13 @@ export class RideDetailComponent implements OnInit {
   // Achèvement
   showComplete = signal(false);
   completeFare: number | null = null;
+  completeMethod = 'ESPECES';
+  completeOperator = '';
+  paymentMethods = Object.keys(PAYMENT_METHOD_LABELS);
+  operators = Object.keys(MOBILE_MONEY_LABELS);
+  rideTypeLabels = RIDE_TYPE_LABELS;
+  paymentLabels = PAYMENT_METHOD_LABELS;
+  operatorLabels = MOBILE_MONEY_LABELS;
   completeSupplement: number | null = null;
   completeDiscount: number | null = null;
   completeDistance: number | null = null;
@@ -165,6 +181,11 @@ export class RideDetailComponent implements OnInit {
       return;
     }
     const body: Record<string, unknown> = { finalFare: this.completeFare };
+    body['paymentMethod'] = this.completeMethod || null;
+    body['paymentOperator'] =
+      this.completeMethod === 'MOBILE_MONEY' && this.completeOperator
+        ? this.completeOperator
+        : null;
     if (this.completeSupplement !== null) {
       body['supplement'] = this.completeSupplement;
     }

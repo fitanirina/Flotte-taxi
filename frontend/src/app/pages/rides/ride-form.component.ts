@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { ClientResponse, RideResponse } from '../../core/models';
+import { RIDE_TYPE_LABELS } from '../../core/labels';
 
 /** Création d'une course : POST /api/v1/rides (statut EN_ATTENTE). */
 @Component({
@@ -41,6 +42,9 @@ export class RideFormComponent implements OnInit {
   passengers = 1;
   estimatedDistanceKm: number | null = null;
   estimatedFare: number | null = null;
+  rideType = 'COURSE_IMMEDIATE';
+  rideTypeOptions = Object.keys(RIDE_TYPE_LABELS);
+  rideTypeLabels = RIDE_TYPE_LABELS;
 
   ngOnInit(): void {
     this.http
@@ -78,6 +82,7 @@ export class RideFormComponent implements OnInit {
     if (this.estimatedFare !== null) {
       body['estimatedFare'] = this.estimatedFare;
     }
+    body['rideType'] = this.rideType || 'COURSE_IMMEDIATE';
     this.http.post<RideResponse>('/api/v1/rides', body).subscribe({
       next: (ride) => {
         this.saving.set(false);

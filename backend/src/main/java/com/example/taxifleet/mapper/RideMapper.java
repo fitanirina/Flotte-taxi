@@ -40,7 +40,10 @@ public final class RideMapper {
                 ride.getAssignedAt(),
                 ride.getStartedAt(),
                 ride.getFinishedAt(),
-                ride.getCancelledAt());
+                ride.getCancelledAt(),
+                ride.getRideType() != null ? ride.getRideType().name() : null,
+                ride.getPaymentMethod() != null ? ride.getPaymentMethod().name() : null,
+                ride.getPaymentOperator() != null ? ride.getPaymentOperator().name() : null);
     }
 
     public static RideDetailResponse toDetail(Ride ride, List<RideStatusHistory> history) {

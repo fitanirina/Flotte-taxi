@@ -1,0 +1,32 @@
+<div class="page-header">
+  <h1>Mon profil</h1>
+</div>
+
+<mat-card class="profile-card">
+  <mat-card-content>
+    <div class="profile-hero">
+      <span class="avatar">{{ initials() }}</span>
+      <div class="hero-text">
+        <strong>{{ displayName() }}</strong>
+        <span>{{ user()?.username }} · {{ roleName() }}</span>
+      </div>
+      <button mat-stroked-button color="primary" type="button" (click)="openPassword()">
+        <mat-icon>key</mat-icon>
+        Changer le mot de passe
+      </button>
+    </div>
+
+    <dl class="details">
+      <dt>Nom complet</dt>
+      <dd>{{ displayName() }}</dd>
+      <dt>Nom d'utilisateur</dt>
+      <dd>{{ user()?.username }}</dd>
+      <dt>Rôle</dt>
+      <dd>{{ roleName() }}</dd>
+      @if (user()?.email) {
+        <dt>Courriel</dt>
+        <dd>{{ user()?.email }}</dd>
+      }
+    </dl>
+  </mat-card-content>
+</mat-card>

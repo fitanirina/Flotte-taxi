@@ -89,7 +89,7 @@ class RideBusinessTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isNotEmpty())
-                // Jean Rakoto : DISPONIBLE, permis valide, véhicule TX-101 → éligible
+                // Andry Rakoto : DISPONIBLE, permis valide, véhicule 1234 TB → éligible
                 .andExpect(jsonPath("$[*].driver.licenseNumber", hasItem("B-123456")))
                 // Permis expiré (31/01/2026) → jamais proposé
                 .andExpect(jsonPath("$[*].driver.licenseNumber", not(hasItem("B-345678"))))
@@ -165,8 +165,8 @@ class RideBusinessTest {
         String token = login("manager", "manager123");
         long clientId = firstClientId(token);
 
-        // S'assurer que le véhicule de Marie (TX-102) est disponible pour ce test
-        long marieVehicleId = vehicleIdByPlate(token, "TX-102");
+        // S'assurer que le véhicule de Mialy (4567 AB) est disponible pour ce test
+        long marieVehicleId = vehicleIdByPlate(token, "4567 AB");
         mockMvc.perform(patch("/api/v1/vehicles/" + marieVehicleId + "/status")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -318,7 +318,7 @@ class RideBusinessTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("DISPONIBLE"));
 
-        long vehicleId = vehicleIdByPlate(token, "TX-101");
+        long vehicleId = vehicleIdByPlate(token, "1234 TB");
         mockMvc.perform(get("/api/v1/vehicles/" + vehicleId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())

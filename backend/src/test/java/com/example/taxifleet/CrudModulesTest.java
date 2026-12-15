@@ -240,7 +240,7 @@ class CrudModulesTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "plateNumber": "TX-101",
+                                  "plateNumber": "1234 TB",
                                   "brand": "Toyota",
                                   "model": "Corolla",
                                   "modelYear": 2021,
@@ -254,9 +254,9 @@ class CrudModulesTest {
     void changementStatutVehiculeEstJournaliseDansHistorique() throws Exception {
         String token = login("manager", "manager123");
 
-        // On récupère l'identifiant du véhicule TX-102
+        // On récupère l'identifiant du véhicule 4567 AB (V3)
         MvcResult recherche = mockMvc.perform(get("/api/v1/vehicles")
-                        .param("q", "TX-102")
+                        .param("q", "4567 AB")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").isNotEmpty())

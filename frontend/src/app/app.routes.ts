@@ -141,6 +141,14 @@ export const routes: Routes = [
             (m) => m.ClientFormComponent,
           ),
       },
+      // === Profil ==========================================================
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./pages/profile/profile.component').then(
+            (m) => m.ProfileComponent,
+          ),
+      },
       // === Disponibilité / Statistiques / Paramètres =======================
       {
         path: 'availability',

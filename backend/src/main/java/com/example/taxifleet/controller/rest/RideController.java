@@ -9,6 +9,7 @@ import com.example.taxifleet.dto.response.PageResponse;
 import com.example.taxifleet.dto.response.RideDetailResponse;
 import com.example.taxifleet.dto.response.RideResponse;
 import com.example.taxifleet.entity.RideStatus;
+import com.example.taxifleet.entity.RideType;
 import com.example.taxifleet.service.AssignmentService;
 import com.example.taxifleet.service.RideService;
 import jakarta.validation.Valid;
@@ -58,12 +59,13 @@ public class RideController {
     public ResponseEntity<PageResponse<RideResponse>> list(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) RideStatus status,
+            @RequestParam(required = false) RideType rideType,
             @RequestParam(required = false) Long clientId,
             @RequestParam(required = false) Long driverId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
             @PageableDefault(size = 20, sort = "scheduledAt") Pageable pageable) {
-        return ResponseEntity.ok(rideService.list(q, status, clientId, driverId, from, to, pageable));
+        return ResponseEntity.ok(rideService.list(q, status, rideType, clientId, driverId, from, to, pageable));
     }
 
     /** Fiche détaillée : course + historique des changements de statut. */

@@ -10,6 +10,8 @@ export interface AuthUser {
   role: Role;
   firstName: string;
   lastName: string;
+  fullName?: string;
+  email?: string;
 }
 
 /** Réponse de POST /auth/login et /auth/refresh. */
@@ -197,6 +199,12 @@ export interface RideResponse {
   startedAt: string | null;
   finishedAt: string | null;
   cancelledAt: string | null;
+  /** Type de course (lot 8). */
+  rideType?: string;
+  /** Mode de paiement relevé à l'achèvement. */
+  paymentMethod?: string | null;
+  /** Opérateur Mobile Money. */
+  paymentOperator?: string | null;
 }
 
 /** Page standard de l'API. */

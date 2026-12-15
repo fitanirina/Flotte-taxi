@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import com.example.taxifleet.entity.RideType;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -17,5 +19,7 @@ public record CreateRideRequest(
         @NotNull(message = "La date et l'heure souhaitées sont requises") LocalDateTime scheduledAt,
         @NotNull(message = "Le nombre de passagers est requis")
         @Min(value = 1, message = "Au moins 1 passager") Integer passengers,
-        BigDecimal estimatedFare) {
+        BigDecimal estimatedFare,
+        /** Type de course (facultatif : COURSE_IMMEDIATE par défaut). */
+        RideType rideType) {
 }

@@ -249,3 +249,44 @@ Comportements : erreurs de formulaire près des champs, confirmations Material p
 | **7 — Frontend avancé & livraison** | Revenus, statistiques, administration, intégration CORS/erreurs, README, docker-compose, documentation API |
 
 **Vérifications possibles dans cet environnement** : le frontend Angular est installable et compilable ici (npm) ; le backend Java sera livré code-commenté avec les commandes `./mvnw …` à exécuter dans VS Code (l'environnement de build Java n'est pas disponible dans ce bac à sable).
+
+## Lot 8 — Identité FLOTTA, données Madagascar, types & paiements
+
+**Base de données**
+- `V3__flotta_lot8.sql` (nouvelle migration ; V1/V2 jamais modifiées) :
+  - colonnes `rides.ride_type` (NOT NULL, défaut `COURSE_IMMEDIATE`),
+    `rides.payment_method`, `rides.payment_operator` ;
+  - noms des comptes et chauffeurs malgaches (prénoms MG, noms conservés
+    pour la recherche `rakoto`), téléphones au format `+261 …` ;
+  - immatriculations format démo MG (`1234 TB`… `2345 JK`), modèles du
+    marché (Toyota Vitz, Nissan March…) ;
+  - tarifs alignés sur l'échelle 5 000 → 100 000 Ar (commission 10 % et
+    revenus recalculés), type de course et paiements des courses terminées.
+
+**Backend (Java 17, sans Lombok)**
+- Enums `RideType`, `PaymentMethod`, `MobileMoneyOperator` (entité).
+- `Ride` : +3 champs persistés ; `RideResponse` : +3 champs ; mapper à jour.
+- `CreateRideRequest.rideType` (facultatif → `COURSE_IMMEDIATE`) ;
+  `CompleteRideRequest.paymentMethod/paymentOperator` — règle : Mobile Money
+  exige un opérateur (`BusinessException` sinon), opérateur sans
+  `MOBILE_MONEY` refusé. Aucune transaction externe n'est simulée.
+- `GET /rides?rideType=` filtre côté serveur (spécification).
+- `UserResponse` : +`firstName`/`lastName` (découpés du nom complet).
+- Tests adaptés aux nouvelles plaques (`1234 TB`, `4567 AB`) — les plaques
+  de test `TX-900/901` restent propres aux tests.
+
+**Frontend (Angular + Material)**
+- Marque FLOTTA : `public/logo-flotta.svg`, titre, favicon, police Inter ;
+  palette bleu nuit `#17324D` / anthracite `#21262E` / blanc cassé
+  (variables `--mat-sys-*` après `mat.theme`), radius 6 px.
+- Layout : sidebar réductible (mémorisée `localStorage`), topbar avec
+  **recherche globale** (4 endpoints `q=`, filtrée par rôle, debounce
+  300 ms), **cloche d'alertes réelles** (courses en attente, permis à
+  renouveler, véhicules en maintenance), **menu profil** (identité réelle,
+  changement de mot de passe `POST /auth/password`, déconnexion).
+- Page **Mon profil** (`/profile`).
+- Courses : filtre + colonne **Type**, création avec sélecteur de type,
+  fiche avec type/paiement, achèvement avec mode de paiement + opérateur
+  Mobile Money (liste MVola / Orange Money / Airtel Money).
+- Navigation : 8 entrées d'origine conservées (aucune fonctionnalité
+  supprimée), rôles alignés sur les guards de routes.

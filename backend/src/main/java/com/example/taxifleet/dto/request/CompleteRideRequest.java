@@ -3,6 +3,9 @@ package com.example.taxifleet.dto.request;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 
+import com.example.taxifleet.entity.MobileMoneyOperator;
+import com.example.taxifleet.entity.PaymentMethod;
+
 import java.math.BigDecimal;
 
 /**
@@ -18,5 +21,9 @@ public record CompleteRideRequest(
         /** Remises déjà déduites du montant final (information). */
         BigDecimal discount,
         /** Kilométrage réel parcouru (ajouté au kilométrage du véhicule). */
-        @DecimalMin(value = "0", message = "La distance ne peut pas être négative") BigDecimal actualDistanceKm) {
+        @DecimalMin(value = "0", message = "La distance ne peut pas être négative") BigDecimal actualDistanceKm,
+        /** Mode de paiement relevé à l'achèvement (facultatif). */
+        PaymentMethod paymentMethod,
+        /** Opérateur Mobile Money si paymentMethod = MOBILE_MONEY. */
+        MobileMoneyOperator paymentOperator) {
 }

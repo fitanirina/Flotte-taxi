@@ -10,7 +10,12 @@ import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { PageResponse, RideResponse } from '../../core/models';
-import { RIDE_STATUS_LABELS, formatDateTime, formatMga } from '../../core/labels';
+import {
+  RIDE_STATUS_LABELS,
+  RIDE_TYPE_LABELS,
+  formatDateTime,
+  formatMga,
+} from '../../core/labels';
 
 /** Liste des courses : recherche, filtres statut/période, pagination serveur. */
 @Component({
@@ -41,6 +46,7 @@ export class RidesListComponent implements OnInit {
   // Filtres (appliqués avec « Rechercher »)
   q = '';
   status = '';
+  rideType = '';
   from = '';
   to = '';
 
@@ -51,6 +57,8 @@ export class RidesListComponent implements OnInit {
   }));
 
   labels = RIDE_STATUS_LABELS;
+  rideTypeLabels = RIDE_TYPE_LABELS;
+  rideTypeOptions = Object.keys(RIDE_TYPE_LABELS);
   isAdminLike = this.auth.hasAnyRole(['ADMIN', 'MANAGER']);
 
   ngOnInit(): void {
@@ -68,6 +76,9 @@ export class RidesListComponent implements OnInit {
     }
     if (this.status) {
       params = params.set('status', this.status);
+    }
+    if (this.rideType) {
+      params = params.set('rideType', this.rideType);
     }
     if (this.from) {
       params = params.set('from', this.from + ':00');

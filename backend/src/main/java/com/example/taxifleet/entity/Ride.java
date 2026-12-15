@@ -90,6 +90,21 @@ public class Ride {
     @Column(nullable = false, length = 20)
     private RideStatus status = RideStatus.EN_ATTENTE;
 
+    /** Type de course (lot 8) : immédiate, programmée, transfert aéroport… */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "ride_type", nullable = false, length = 40)
+    private RideType rideType = RideType.COURSE_IMMEDIATE;
+
+    /** Mode de paiement relevé à l'achèvement (null tant que non terminée). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_method", length = 30)
+    private PaymentMethod paymentMethod;
+
+    /** Opérateur Mobile Money (MVola, Orange Money, Airtel Money). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_operator", length = 30)
+    private MobileMoneyOperator paymentOperator;
+
     @Column(name = "cancellation_reason", length = 300)
     private String cancellationReason;
 
@@ -268,6 +283,30 @@ public class Ride {
 
     public void setStatus(RideStatus status) {
         this.status = status;
+    }
+
+    public RideType getRideType() {
+        return rideType;
+    }
+
+    public void setRideType(RideType rideType) {
+        this.rideType = rideType;
+    }
+
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public MobileMoneyOperator getPaymentOperator() {
+        return paymentOperator;
+    }
+
+    public void setPaymentOperator(MobileMoneyOperator paymentOperator) {
+        this.paymentOperator = paymentOperator;
     }
 
     public String getCancellationReason() {

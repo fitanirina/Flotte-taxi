@@ -81,6 +81,15 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline">
+        <mat-label>Type de course</mat-label>
+        <mat-select name="rideType" [(ngModel)]="rideType">
+          @for (t of rideTypeOptions; track t) {
+            <mat-option [value]="t">{{ rideTypeLabels[t] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
         <mat-label>Tarif estimé (MGA)</mat-label>
         <input
           matInput

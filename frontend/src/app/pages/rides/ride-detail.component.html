@@ -157,6 +157,24 @@
             <mat-label>Distance réelle (km)</mat-label>
             <input matInput type="number" min="0" step="0.1" name="completeDistance" [(ngModel)]="completeDistance" />
           </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Mode de paiement</mat-label>
+            <mat-select name="completeMethod" [(ngModel)]="completeMethod">
+              @for (m of paymentMethods; track m) {
+                <mat-option [value]="m">{{ paymentLabels[m] }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (completeMethod === 'MOBILE_MONEY') {
+            <mat-form-field appearance="outline">
+              <mat-label>Opérateur Mobile Money</mat-label>
+              <mat-select name="completeOperator" [(ngModel)]="completeOperator">
+                @for (o of operators; track o) {
+                  <mat-option [value]="o">{{ operatorLabels[o] }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
           <div class="override-actions">
             <button
               mat-flat-button
@@ -222,12 +240,23 @@
           </dd>
           <dt>Trajet</dt>
           <dd>{{ r.departureAddress }} → {{ r.destinationAddress }}</dd>
+          <dt>Type</dt>
+          <dd>{{ rideTypeLabels[r.rideType ?? ''] ?? '—' }}</dd>
           <dt>Prévue le</dt>
           <dd>{{ formatDateTime(r.scheduledAt) }}</dd>
           <dt>Passagers</dt>
           <dd>{{ r.passengers }}</dd>
           <dt>Distance estimée</dt>
           <dd>{{ r.estimatedDistanceKm !== null ? r.estimatedDistanceKm + ' km' : '—' }}</dd>
+          @if (r.paymentMethod) {
+            <dt>Paiement</dt>
+            <dd>
+              {{ paymentLabels[r.paymentMethod] ?? r.paymentMethod }}
+              @if (r.paymentOperator) {
+                · {{ operatorLabels[r.paymentOperator] ?? r.paymentOperator }}
+              }
+            </dd>
+          }
           @if (r.cancellationReason) {
             <dt>Motif d'annulation</dt>
             <dd class="danger-text">{{ r.cancellationReason }}</dd>

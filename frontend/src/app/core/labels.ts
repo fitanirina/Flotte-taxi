@@ -69,3 +69,29 @@ export function formatDateTime(iso: string | null | undefined): string {
     minute: '2-digit',
   });
 }
+
+/** Types de course (lot 8 FLOTTA). */
+export const RIDE_TYPE_LABELS: Record<string, string> = {
+  COURSE_IMMEDIATE: 'Course immédiate',
+  COURSE_PROGRAMMEE: 'Course programmée',
+  TRANSFERT_AEROPORT: 'Transfert aéroport',
+  COURSE_LONGUE_DISTANCE: 'Longue distance',
+  COURSE_PRIVATISEE: 'Course privatisée',
+  COURSE_ENTREPRISE: 'Course entreprise',
+};
+
+/** Modes de paiement (marché malgache). */
+export const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  ESPECES: 'Espèces',
+  MOBILE_MONEY: 'Mobile Money',
+  CARTE_BANCAIRE: 'Carte bancaire',
+  VIREMENT: 'Virement',
+  AUTRE: 'Autre',
+};
+
+/** Opérateurs Mobile Money à Madagascar. */
+export const MOBILE_MONEY_LABELS: Record<string, string> = {
+  MVOLA: 'MVola',
+  ORANGE_MONEY: 'Orange Money',
+  AIRTEL_MONEY: 'Airtel Money',
+};

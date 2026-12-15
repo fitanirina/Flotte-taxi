@@ -6,16 +6,27 @@ body {
 
 body {
   margin: 0;
-  font-family: Roboto, 'Helvetica Neue', sans-serif;
-  background: #f5f6fa;
-  color: #212121;
+  font-family: 'Inter', 'Segoe UI', 'Helvetica Neue', sans-serif;
+  background: #f5f6f8;
+  color: #21262e;
 }
 
 /* Cartes et tableaux lisibles partout */
 mat-card {
-  border-radius: 10px !important;
+  border-radius: 6px !important;
 }
 
 table {
   width: 100%;
+}
+
+/* --- Jetons FLOTTA (lot 8) --- */
+:root {
+  --flotta-navy: #17324d;
+  --flotta-nav: #21262e;
+  --flotta-surface: #f5f6f8;
+  --flotta-accent-green: #2e7d4f;
+  --flotta-accent-orange: #d98324;
+  --flotta-danger: #c0392b;
+  --flotta-radius: 6px;
 }

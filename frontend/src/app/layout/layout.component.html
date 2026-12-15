@@ -1,38 +1,136 @@
-<mat-sidenav-container class="app-container">
-  <mat-sidenav class="app-sidenav" mode="side" opened>
+<div class="app-shell" [class.is-collapsed]="collapsed">
+  <!-- Fond assombri (mobile) -->
+  <div class="mobile-backdrop" [class.visible]="mobileOpen" (click)="mobileOpen = false"></div>
+
+  <!-- Barre latérale : marque FLOTTA + navigation (réductible) -->
+  <aside class="sidebar" [class.open]="mobileOpen" [class.collapsed]="collapsed">
     <div class="brand">
-      <mat-icon>local_taxi</mat-icon>
-      <span>Flotte Taxi</span>
+      <img class="brand-logo" src="/logo-flotta.svg" alt="Logo FLOTTA" />
+      @if (!collapsed) {
+        <span class="brand-name">FLOTTA</span>
+      }
+      <button
+        class="collapse-btn"
+        type="button"
+        [attr.aria-label]="collapsed ? 'Déplier le menu' : 'Réduire le menu'"
+        [title]="collapsed ? 'Déplier le menu' : 'Réduire le menu'"
+        (click)="toggleCollapse()"
+      >
+        <mat-icon>{{ collapsed ? 'right_panel_open' : 'left_panel_close' }}</mat-icon>
+      </button>
     </div>
-    <mat-nav-list>
-      @for (item of visibleItems(); track item.link) {
+
+    <nav class="nav">
+      @for (item of visibleNav(); track item.path) {
         <a
-          mat-list-item
-          [routerLink]="item.link"
-          routerLinkActive="active-link"
+          class="nav-item"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
+          [title]="collapsed ? item.label : null"
         >
-          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-          <span matListItemTitle>{{ labelFor(item) }}</span>
+          <mat-icon>{{ item.icon }}</mat-icon>
+          @if (!collapsed) {
+            <span class="nav-label">{{ item.label }}</span>
+          }
         </a>
       }
-    </mat-nav-list>
-  </mat-sidenav>
+    </nav>
 
-  <mat-sidenav-content class="app-content">
-    <mat-toolbar color="primary" class="app-toolbar">
-      <span class="toolbar-title">Gestion de flotte de taxis</span>
-      <span class="spacer"></span>
-      <span class="user-info">
-        <span class="user-name">{{ displayName() }}</span>
-        <span class="role-badge">{{ roleLabel() }}</span>
-      </span>
-      <button mat-icon-button type="button" title="Se déconnecter" (click)="logout()">
-        <mat-icon>logout</mat-icon>
+    @if (!collapsed) {
+      <div class="sidebar-foot">
+        <span class="foot-role">{{ roleName() }}</span>
+      </div>
+    }
+  </aside>
+
+  <!-- Contenu principal -->
+  <div class="main">
+    <header class="topbar">
+      <button class="burger" type="button" aria-label="Ouvrir le menu" (click)="mobileOpen = !mobileOpen">
+        <mat-icon>menu</mat-icon>
       </button>
-    </mat-toolbar>
 
-    <main class="page">
+      <!-- Recherche globale -->
+      <div class="search">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input
+          class="search-input"
+          type="search"
+          placeholder="Rechercher une course, un chauffeur, un véhicule…"
+          [formControl]="searchCtrl"
+          (focus)="onSearchFocus()"
+          (blur)="closeSearchDelayed()"
+        />
+        @if (searchOpen || searching) {
+          <div class="search-panel">
+            @if (searching) {
+              <div class="search-empty">Recherche en cours…</div>
+            } @else {
+              @for (r of results; track r.label) {
+                <button class="search-result" type="button" (mousedown)="$event.preventDefault()" (click)="pickResult(r)">
+                  <mat-icon>{{ r.icon }}</mat-icon>
+                  <span>{{ r.label }}</span>
+                </button>
+              } @empty {
+                <div class="search-empty">Aucun résultat</div>
+              }
+            }
+          </div>
+        }
+      </div>
+
+      <span class="topbar-spacer"></span>
+
+      <!-- Cloche : alertes réelles -->
+      <button class="icon-btn" type="button" aria-label="Notifications" [matMenuTriggerFor]="bellMenu">
+        <mat-icon>notifications</mat-icon>
+        @if (bellCount > 0) {
+          <span class="badge">{{ bellCount }}</span>
+        }
+      </button>
+      <mat-menu #bellMenu="matMenu" class="bell-menu">
+        @for (item of bellItems; track item.label) {
+          <button mat-menu-item type="button" (click)="go(item.path)">
+            <mat-icon>{{ item.icon }}</mat-icon>
+            <span>{{ item.label }}</span>
+          </button>
+        } @empty {
+          <button mat-menu-item type="button" disabled>Aucune alerte</button>
+        }
+      </mat-menu>
+
+      <!-- Profil -->
+      <button class="user-chip" type="button" [matMenuTriggerFor]="profileMenu">
+        <span class="avatar">{{ initials() }}</span>
+        <span class="user-name">{{ displayName() }}</span>
+        <mat-icon class="chip-arrow">expand_more</mat-icon>
+      </button>
+      <mat-menu #profileMenu="matMenu">
+        <div class="profile-head">
+          <span class="avatar large">{{ initials() }}</span>
+          <div class="profile-id">
+            <strong>{{ displayName() }}</strong>
+            <span>{{ user()?.username }} · {{ roleName() }}</span>
+          </div>
+        </div>
+        <button mat-menu-item type="button" (click)="go('/profile')">
+          <mat-icon>person</mat-icon>
+          Mon profil
+        </button>
+        <button mat-menu-item type="button" (click)="openPassword()">
+          <mat-icon>key</mat-icon>
+          Changer le mot de passe
+        </button>
+        <button mat-menu-item type="button" (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          Se déconnecter
+        </button>
+      </mat-menu>
+    </header>
+
+    <main class="content">
       <router-outlet />
     </main>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+  </div>
+</div>
