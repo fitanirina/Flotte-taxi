@@ -9,7 +9,7 @@ import com.example.taxifleet.dto.response.RideResponse;
 import com.example.taxifleet.entity.Client;
 import com.example.taxifleet.entity.CommissionType;
 import com.example.taxifleet.entity.Driver;
-import DriverStatus;
+import com.example.taxifleet.entity.DriverStatus;
 import com.example.taxifleet.entity.FinanceSetting;
 import com.example.taxifleet.entity.Ride;
 import com.example.taxifleet.entity.RideStatus;

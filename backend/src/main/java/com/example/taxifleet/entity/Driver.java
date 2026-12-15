@@ -14,8 +14,8 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
-import LocalDate;
-import LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * Chauffeur de la flotte.
