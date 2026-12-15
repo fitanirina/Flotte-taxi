@@ -1,5 +1,7 @@
 package com.example.taxifleet.dto.response;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -18,7 +20,7 @@ public record AvailabilityResponse(
             String name,
             String status,
             String licenseNumber,
-            LocalDateTime licenseExpiryDate,
+            LocalDate licenseExpiryDate,
             LocalDateTime lastRideAt) {
     }
 
@@ -29,7 +31,7 @@ public record AvailabilityResponse(
             String brand,
             String model,
             String status,
-            Integer mileage,
+            BigDecimal mileage,
             LocalDateTime lastRideAt) {
     }
 }

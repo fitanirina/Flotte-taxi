@@ -56,7 +56,7 @@ public class FleetServiceImpl implements FleetService {
         for (Vehicle vehicle : vehicles) {
             vehicleItems.add(new AvailabilityResponse.VehicleItem(
                     vehicle.getId(),
-                    vehicle.getRegistrationPlate(),
+                    vehicle.getPlateNumber(),
                     vehicle.getBrand(),
                     vehicle.getModel(),
                     vehicle.getStatus().name(),

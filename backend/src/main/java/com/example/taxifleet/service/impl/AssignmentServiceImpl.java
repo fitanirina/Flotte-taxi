@@ -136,7 +136,6 @@ public class AssignmentServiceImpl implements AssignmentService {
         Driver driver = driverRepository.findByIdForUpdate(request.driverId())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Chauffeur introuvable : " + request.driverId()));
-        driverRepository.refresh(driver);
 
         ScoredCandidate selected = candidates.stream()
                 .filter(candidate -> candidate.driver().getId().equals(driver.getId()))
@@ -149,8 +148,7 @@ public class AssignmentServiceImpl implements AssignmentService {
             throw new BusinessException(
                     "Le véhicule doit être celui associé au chauffeur sélectionné");
         }
-        vehicleRepository.findByIdForUpdate(vehicle.getId());
-        vehicleRepository.refresh(vehicle);
+        vehicle = vehicleRepository.findByIdForUpdate(vehicle.getId()).orElse(vehicle);
 
         // 4. Revérifier l'éligibilité APRÈS verrouillage :
         //    une course concurrente a pu être attribuée entre-temps

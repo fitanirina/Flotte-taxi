@@ -29,6 +29,12 @@ public interface RideRepository extends JpaRepository<Ride, Long>, JpaSpecificat
     @Query("SELECT r FROM Ride r WHERE r.id = :id")
     Optional<Ride> findByIdForUpdate(@Param("id") Long id);
 
+    /** Dernière course planifiée d'un chauffeur (vue « disponibilité »). */
+    Optional<Ride> findTopByDriverIdOrderByScheduledAtDesc(Long driverId);
+
+    /** Dernière course planifiée d'un véhicule (vue « disponibilité »). */
+    Optional<Ride> findTopByVehicleIdOrderByScheduledAtDesc(Long vehicleId);
+
     // --- Agrégats pour le score d'attribution (calculés par le serveur) ---
 
     /** Nombre de courses terminées par chauffeur depuis une date donnée. */
