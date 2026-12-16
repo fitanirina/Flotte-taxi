@@ -35,7 +35,6 @@ rem --- Fenetre 2 : frontend Angular sur le port 4300 ---
 start "Flotte-taxi - UI 4300" /d "%ROOT%frontend" cmd /k "npm start"
 
 rem --- Navigateur ---
-echo Attente du demarrage... (1re execution : Maven -9 Mo - et compilation)
 echo Attente que l'API reponde sur8280... (1re execution : Maven + compilation, jusqu'a 3 min)
 set /a _tries=0
 :waitapi
