@@ -26,8 +26,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 function messageFor(err: HttpErrorResponse): string {
   // Le backend renvoie { code, message, details }
   const body = err.error;
-  if (err.status === 0) {
-    return 'Serveur injoignable. Le backend doit être démarré sur le port 8280.';
+  //0 (coupe), 502/503/504 (proxy sans backend) : le backend n'est pas là.
+  if (err.status === 0 || err.status === 502 || err.status === 503 || err.status === 504) {
+    return 'Serveur injoignable : le backend (port 8280) n’est pas encore prêt ou n’est pas démarré. ' +
+      'Patientez ~1 minute (1er lancement : compilation incluse), puis réessayez. ' +
+      'Si ça persiste, vérifiez la fenêtre « Flotte-taxi - API 8280 ».';
   }
   if (body && typeof body === 'object' && typeof body.message === 'string' && body.message) {
     return body.message;

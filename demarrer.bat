@@ -36,7 +36,21 @@ start "Flotte-taxi - UI 4300" /d "%ROOT%frontend" cmd /k "npm start"
 
 rem --- Navigateur ---
 echo Attente du demarrage... (1re execution : Maven -9 Mo - et compilation)
-timeout /t 15 /nobreak >nul
+echo Attente que l'API reponde sur8280... (1re execution : Maven + compilation, jusqu'a 3 min)
+set /a _tries=0
+:waitapi
+powershell -NoProfile -Command "try { Invoke-WebRequest 'http://localhost:8280/v3/api-docs' -UseBasicParsing -TimeoutSec 5 | Out-Null; exit 0 } catch { if ($_.Exception.Response) { exit 0 } else { exit1 } }" >nul 2>nul
+if not errorlevel 1 goto apiready
+set /a _tries+=1
+if %_tries% geq 60 goto apitimeout
+timeout /t 5 /nobreak >nul
+goto waitapi
+:apiready
+echo API prete sur 8280 - ouverture du navigateur...
+goto openbrowser
+:apitimeout
+echo [ATTENTION] L'API n'a pas repondu apres 5 min - lisez la fenetre "Flotte-taxi - API 8280".
+:openbrowser
 start "" http://localhost:4300
 
 echo.

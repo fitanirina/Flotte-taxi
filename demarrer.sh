@@ -52,15 +52,22 @@ cleanup() {
 }
 trap cleanup INT TERM
 
-# --- Ouverture du navigateur dès que l'UI répond --------------------
-for _ in $(seq 1 90); do
-    if command -v curl >/dev/null 2>&1; then
-        curl -sf -o /dev/null http://localhost:4300 && break
-    else
-        break
+# --- Ouverture du navigateur quand l'API ET l'UI répondent ----------
+# L'API met1-2 min au1er lancement (téléchargement Maven + compilation) :
+# ouvrir le navigateur trop tôt donnait « Serveur injoignable » au login.
+echo "Attente de l'API (8280) et de l'UI (4300) —1re exécution : plusieurs minutes…"
+if command -v curl >/dev/null 2>&1; then
+    for _ in $(seq 1 150); do
+        api_up=0; ui_up=0
+        curl -s -o /dev/null http://localhost:8280/v3/api-docs && api_up=1
+        curl -s -o /dev/null http://localhost:4300 && ui_up=1
+        [ "$api_up" = 1 ] && [ "$ui_up" = 1 ] && break
+        sleep 2
+    done
+    if [ "$api_up" !=1 ] || [ "$ui_up" !=1 ]; then
+        echo "[ATTENTION] L'API n'a pas répondu après ~5 min — lisez le journal du backend ci-dessus."
     fi
-    sleep 1
-done
+fi
 (command -v xdg-open >/dev/null 2>&1 && xdg-open http://localhost:4300 >/dev/null 2>&1) ||
     (command -v open >/dev/null 2>&1 && open http://localhost:4300 >/dev/null 2>&1) || true
 
