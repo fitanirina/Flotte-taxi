@@ -65,7 +65,7 @@ Un choix différent du rang 1 exige un **motif de dérogation** conservé dans `
 **Windows** : **double-clique sur [`demarrer.bat`](demarrer.bat)** à la racine —
 
 - il vérifie Java, installe les dépendances du frontend si besoin (1ʳᵉ fois) ;
-- il ouvre **2 fenêtres** : API Spring Boot (**8180**) + Application Angular (**4300**) ;
+- il ouvre **2 fenêtres** : API Spring Boot (**8280**) + Application Angular (**4300**) ;
 - il lance le navigateur sur **<http://localhost:4300>** automatiquement.
 
 **Linux / macOS** :
@@ -79,12 +79,12 @@ Même chose dans un seul terminal : vérifications Java/Node, dépendances
 à la 1ʳᵉ exécution, puis API + UI en arrière-plan et ouverture du
 navigateur ; **Ctrl+C arrête tout**.
 
-**Dans VS Code** : *Terminal → Run Task… → « Demarrer Flotte-taxi (API 8180 + UI 4300) »*.
+**Dans VS Code** : *Terminal → Run Task… → « Demarrer Flotte-taxi (API 8280 + UI 4300) »*.
 Pour arrêter : fermer les deux fenêtres de console (ou Ctrl+C pour le script).
 
 ### Alternative : lancement manuel (deux terminaux)
 
-**Terminal 1 — API (base H2 en mémoire, port 8180) :**
+**Terminal 1 — API (base H2 en mémoire, port 8280) :**
 
 ```powershell
 cd backend
@@ -100,7 +100,7 @@ cd backend
 > (~9 Mo, une seule fois) — aucune installation de Maven nécessaire.
 > Seul un **JDK 17+** doit être installé (`java -version` pour vérifier).
 
-**Terminal 2 — Application (port 4300, proxy /api → 8180) :**
+**Terminal 2 — Application (port 4300, proxy /api → 8280) :**
 
 ```bash
 cd frontend
@@ -117,7 +117,7 @@ npm start
 | `dispatcher` | `dispatcher123` | DISPATCHER |
 | `user` | `user123` | USER |
 
-- Swagger : <http://localhost:8180/swagger-ui/index.html>
+- Swagger : <http://localhost:8280/swagger-ui/index.html>
 - Données démo : 6 véhicules (assurance + visite technique datées), 8 chauffeurs
   (dont permis expiré, suspendu, sans véhicule…), 6 clients, **13 courses** de
   démonstration (décembre 2026, dont **1 conflit de planning visible**),
@@ -142,7 +142,7 @@ docker compose up --build
 | Service | Adresse |
 |---|---|
 | Application Angular | <http://localhost:4300> |
-| API + Swagger | <http://localhost:8180/swagger-ui/index.html> |
+| API + Swagger | <http://localhost:8280/swagger-ui/index.html> |
 | PostgreSQL 17 | interne (volume `pgdata`) |
 
 - Flyway crée automatiquement le schéma et les données démo (**V1 → V7**)
@@ -213,7 +213,7 @@ en français dans l'interface.
 ```
 Flotte-taxi/
 ├── Flotte-taxi.code-workspace   → workspace VS Code (racine + backend + frontend + docs)
-├── demarrer.bat                 → 🚀 Windows : lancement en UN clic (API 8180 + UI 4300)
+├── demarrer.bat                 → 🚀 Windows : lancement en UN clic (API 8280 + UI 4300)
 ├── demarrer.sh                  → 🚀 Linux/macOS : idem, un seul terminal, Ctrl+C pour arrêter
 ├── .env.example                 → variables Docker (JWT_SECRET, ports, PostgreSQL)
 ├── docker-compose.yml           → pile complète (PostgreSQL + API + Angular/nginx)
@@ -286,8 +286,8 @@ Flotte-taxi/
 
 | Symptôme | Cause / solution |
 |---|---|
-| « Serveur injoignable » dans l'interface | Le backend (8180) n'est pas lancé — voir Terminal 1 |
-| Erreur de port au démarrage du backend | Un autre service occupe 8180 : changez le port (voir plus bas) |
+| « Serveur injoignable » dans l'interface | Le backend (8280) n'est pas lancé — voir Terminal 1 |
+| Erreur de port au démarrage du backend | Un autre service occupe 8280 : changez le port (voir plus bas) |
 | `mvn` introuvable | **Pas de Maven requis** : utilisez `.\mvnw.cmd` (Windows) ou `./mvnw` — le wrapper télécharge Maven au 1ᵉʳ lancement |
 | « java n'est pas reconnu » / `JAVA_HOME` | Il faut un **JDK 17+** : `winget install Microsoft.OpenJDK.17` (ou Eclipse Temurin 17), puis **redémarrer VS Code** |
 | `ng: command not found` | `npm install` dans `frontend/` puis `npm start` |

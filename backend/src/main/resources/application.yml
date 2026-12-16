@@ -25,7 +25,7 @@ spring:
         max-page-size: 100
 
 server:
-  port: 8180
+  port: 8280
 
 # --- Paramètres de l'application ---
 app:

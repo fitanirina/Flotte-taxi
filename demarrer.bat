@@ -3,7 +3,7 @@ set "ROOT=%~dp0"
 
 echo ==================================================
 echo    Flotte-taxi - demarrage en UN SEUL lancement
-echo    API : http://localhost:8180
+echo    API : http://localhost:8280
 echo    UI  : http://localhost:4300
 echo ==================================================
 echo.
@@ -28,8 +28,8 @@ if not exist "%ROOT%frontend\node_modules" (
     popd
 )
 
-rem --- Fenetre 1 : backend Spring Boot sur le port 8180 ---
-start "Flotte-taxi - API 8180" /d "%ROOT%backend" cmd /k "mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev"
+rem --- Fenetre 1 : backend Spring Boot sur le port 8280 ---
+start "Flotte-taxi - API 8280" /d "%ROOT%backend" cmd /k "mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev"
 
 rem --- Fenetre 2 : frontend Angular sur le port 4300 ---
 start "Flotte-taxi - UI 4300" /d "%ROOT%frontend" cmd /k "npm start"
@@ -40,7 +40,7 @@ timeout /t 15 /nobreak >nul
 start "" http://localhost:4300
 
 echo.
-echo Termine : deux fenetres ouvertes - API (8180) et UI (4300).
+echo Termine : deux fenetres ouvertes - API (8280) et UI (4300).
 echo Pour ARRETER le projet : fermez ces deux fenetres.
 echo.
 timeout /t 6 >nul

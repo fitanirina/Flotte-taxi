@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =====================================================================
 # FLOTTA — démarrage en UN SEUL geste, SANS Docker (Linux / macOS)
-#   API : http://localhost:8180
+#   API : http://localhost:8280
 #   UI  : http://localhost:4300
 # Usage : ./demarrer.sh
 # Arrêt  : Ctrl+C dans ce terminal.
@@ -10,7 +10,7 @@ set -u
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 
 echo "=================================================="
-echo "   Flotte-taxi — API 8180 + UI 4300 (sans Docker)"
+echo "   Flotte-taxi — API 8280 + UI 4300 (sans Docker)"
 echo "=================================================="
 
 # --- Vérifications minimales ---------------------------------------
@@ -32,12 +32,12 @@ if [ ! -d "$ROOT/frontend/node_modules" ]; then
 fi
 
 # --- Fenêtre 1 : API Spring Boot (profil dev, H2 en mémoire) --------
-echo "Démarrage de l'API (profil dev — H2 en mémoire, port 8180)…"
+echo "Démarrage de l'API (profil dev — H2 en mémoire, port 8280)…"
 (cd "$ROOT/backend" && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev) &
 API_PID=$!
 
 # --- Fenêtre 2 : application Angular (port 4300, proxy /api) --------
-echo "Démarrage de l'application (ng serve :4300, proxy /api → 8180)…"
+echo "Démarrage de l'application (ng serve :4300, proxy /api → 8280)…"
 (cd "$ROOT/frontend" && npm start) &
 UI_PID=$!
 
@@ -65,7 +65,7 @@ done
     (command -v open >/dev/null 2>&1 && open http://localhost:4300 >/dev/null 2>&1) || true
 
 echo ""
-echo "API : http://localhost:8180  (Swagger : /swagger-ui/index.html)"
+echo "API : http://localhost:8280  (Swagger : /swagger-ui/index.html)"
 echo "UI  : http://localhost:4300  — login admin/admin123"
 echo "Pour ARRÊTER : Ctrl+C dans ce terminal."
 wait

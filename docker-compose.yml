@@ -4,7 +4,7 @@
 #
 # Usage :  docker compose up --build
 #   → application : http://localhost:4300
-#   → API/Swagger : http://localhost:8180/swagger-ui/index.html
+#   → API/Swagger : http://localhost:8280/swagger-ui/index.html
 #
 # Variables : copier .env.example en .env (JWT_SECRET, ports…).
 # Sans Docker ? Voir README.md → démarrage en développement (profil H2).
@@ -38,7 +38,7 @@ services:
       # À remplacer en production réelle : variable d'environnement JWT_SECRET
       APP_SECURITY_JWT_SECRET: "${JWT_SECRET:-flotte-taxi-jwt-secret-2026-cle-secrete-tres-longue!!}"
     ports:
-      - "${BACKEND_PORT:-8180}:8180"
+      - "${BACKEND_PORT:-8280}:8280"
     depends_on:
       postgres:
         condition: service_healthy

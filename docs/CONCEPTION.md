@@ -41,7 +41,7 @@ Application web de gestion d'une flotte de taxis :
 
 ```
 ┌──────────────────────────────┐        ┌─────────────────────────────────────┐
-│  Angular (SPA, port 4300)    │  HTTP  │  Spring Boot API REST (port 8180)   │
+│  Angular (SPA, port 4300)    │  HTTP  │  Spring Boot API REST (port 8280)   │
 │  ─────────────────────────   │  JSON │  ─────────────────────────────────   │
 │  core/      auth, guards,    │◄──────►│  controller/rest   ← requêtes       │
 │             interceptors     │  /api/ │  service/impl      ← règles métier  │
@@ -421,7 +421,7 @@ conflits sont calculés à partir des courses existantes)
   ports publiés — tous câblés dans `docker-compose.yml` avec valeurs par
   défaut (`${VAR:-défaut}`), copier en `.env` avant production réelle.
 - **`docker-compose.yml`** actualisé : variables paramétrables
-  (base, utilisateur, mot de passe, ports 8180/4300), healthcheck
+  (base, utilisateur, mot de passe, ports 8280/4300), healthcheck
   PostgreSQL, commentaire des migrations **V1 → V7**.
 - **`README.md`** à jour : rôles enrichis (paiements USER, finances
   MANAGER, planning conflits), données démo (13 courses, dont un conflit),

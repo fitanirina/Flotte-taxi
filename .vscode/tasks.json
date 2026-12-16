@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Demarrer Flotte-taxi (API 8180 + UI 4300)",
+      "label": "Demarrer Flotte-taxi (API 8280 + UI 4300)",
       "type": "shell",
       "command": ".\\demarrer.bat",
       "options": {
