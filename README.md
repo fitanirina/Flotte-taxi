@@ -18,10 +18,15 @@ avec **attribution automatique par score pondéré explicable**.
 
 | Rôle | Ce qu'il peut faire |
 |---|---|
-| **ADMIN** | Tout + gestion des comptes et des **paramètres** (poids de l'algorithme, commission) |
-| **MANAGER** | Tout le pilotage : courses, CRUD chauffeurs/véhicules/clients, disponibilité, **statistiques & revenus** |
+| **ADMIN** | Tout + gestion des comptes et des **paramètres** (poids de l'algorithme, commission, prix, catégories de paiement) |
+| **MANAGER** | Tout le pilotage : courses, CRUD chauffeurs/véhicules/clients, disponibilité, **statistiques & revenus**, **finances** (paiements, dépenses, maintenance, rentabilité) |
 | **DISPATCHER** | **Dispatch des courses** : création, consultation des **candidats classés par score**, attribution (+ dérogations motivées), démarrage, achèvement, annulation |
-| **USER** | **Réserver** et suivre uniquement **ses propres courses** |
+| **USER** | **Réserver** et suivre uniquement **ses propres courses** ; **paiement en ligne** de ses courses (espèces, MVOLA, Orange Money — simulation) |
+
+**Planning** (tous les rôles) : calendrier mensuel des courses + détection
+automatique des **conflits** — même chauffeur ou même véhicule sur deux
+courses qui se chevauchent (durées estimées par la règle d'attribution,
+jamais par GPS).
 
 **Cycle de vie** : `EN_ATTENTE → ASSIGNEE → EN_COURS → TERMINEE | ANNULEE`
 (chaque transition est validée côté serveur, tracée dans l'historique avec auteur et horodatage).
@@ -95,8 +100,10 @@ npm start
 | `user` | `user123` | USER |
 
 - Swagger : <http://localhost:8180/swagger-ui/index.html>
-- Données démo : 6 véhicules, 8 chauffeurs (dont permis expiré, suspendu, sans véhicule…),
-  6 clients, 12 courses de démonstration (décembre 2026) — idéales pour tester les filtres.
+- Données démo : 6 véhicules (assurance + visite technique datées), 8 chauffeurs
+  (dont permis expiré, suspendu, sans véhicule…), 6 clients, **13 courses** de
+  démonstration (décembre 2026, dont **1 conflit de planning visible**),
+  paiements/dépenses/maintenance pré-remplis — idéales pour tester les filtres.
 
 **Dans VS Code** : ouvrir le workspace **`Flotte-taxi.code-workspace`**
 (racine + backend + frontend + documentation), puis lancer la tâche
@@ -116,9 +123,12 @@ docker compose up --build
 | API + Swagger | <http://localhost:8180/swagger-ui/index.html> |
 | PostgreSQL 17 | interne (volume `pgdata`) |
 
-- Flyway crée automatiquement le schéma (**V1**) et les données démo (**V2**) au premier démarrage.
+- Flyway crée automatiquement le schéma et les données démo (**V1 → V7**)
+  au premier démarrage.
 - Le frontend (nginx) transmet `/api/` au backend : **aucun CORS à configurer**.
-- Variables utiles : `JWT_SECRET` (clé de signature des jetons, à définir en production réelle).
+- Variables utiles : copier [`.env.example`](.env.example) en `.env` puis
+  définir `JWT_SECRET` (clé de signature des jetons, à changer en production
+  réelle) ; PostgreSQL est accessible uniquement en interne.
 
 ---
 
@@ -154,14 +164,20 @@ Toutes les routes commencent par **`/api/v1`**.
 | Domaine | Routes principales | Droits |
 |---|---|---|
 | Authentification | `POST /auth/login` · `POST /auth/refresh` · `POST /auth/logout` · `POST /auth/change-password` | public / connecté |
-| Comptes | `GET|POST /users` · `PATCH /users/{id}` | ADMIN |
+| Comptes | `GET|POST /users` · `PATCH /users/{id}` · `PATCH /users/{id}/password` | ADMIN |
 | Chauffeurs | `GET /drivers` (recherche, filtres statut/permis/archivé, paginé) · `POST` · `PUT/{id}` · `DELETE/{id}` (archive) · `POST /{id}/restore` · `PATCH /{id}/status` | lecture : connecté · écriture : MANAGER/ADMIN |
 | Véhicules | idem + `GET /vehicles/{id}/history` | idem |
 | Clients | `GET /clients` · `POST` · `PUT/{id}` · `DELETE/{id}` (INACTIF) · `POST /{id}/restore` | idem |
 | Courses | `GET /rides` (filtres statut/période/client/chauffeur) · `POST` · `GET /{id}` (fiche + historique) · `GET /{id}/candidates` · `POST /{id}/assign` · `/start` · `/complete` · `/cancel` | lecture : USER limité aux siennes · actions : DISPATCHER+ |
+| Paiements | `GET /payments?status` · `POST` (course TERMINEE) · `PATCH /{id}/mark-paid` · `DELETE` (course non soldée) · `/settings/payments` (modes + supplément mobile money) | MANAGER/ADMIN · encaissement USER sur ses courses |
+| Dépenses | `GET /expenses?vehicleId&category` · `POST` · `DELETE /{id}` | MANAGER/ADMIN |
+| Maintenance | `GET /maintenance?vehicleId&status` · `POST` · `PATCH /{id}/start` · `PATCH /{id}/complete` · `DELETE` | MANAGER/ADMIN |
+| Planning | `GET /planning/conflicts?from&to` (conflits chauffeur/véhicule) | tous rôles · USER : ses courses |
+| Notifications | `GET /notifications` · `PATCH /{id}/read` · `POST /read-all` · badge de la barre supérieure (`EXPIRING_SOON`, `MAINTENANCE`) | tous connectés |
+| Profil | `GET|PATCH /profile` · `POST /profile/password` | connecté |
 | Disponibilité | `GET /fleet/availability` | tous connectés |
-| Statistiques | `GET /statistics/revenue` · `/activity` · `/fleet` (filtres `from`/`to`/`driverId`/`vehicleId`) | MANAGER/ADMIN |
-| Paramètres | `GET|PUT /settings/scoring` (somme des poids = 1) · `GET|PUT /settings/finance` (commission ≤ 100 %) | ADMIN |
+| Statistiques | `GET /statistics/revenue` · `/activity` · `/fleet` · `/profitability` (rentabilité par véhicule) | MANAGER/ADMIN |
+| Paramètres | `GET|PUT /settings/scoring` (somme des poids = 1) · `GET|PUT /settings/finance` (commission ≤ 100 %) · `GET|PUT /settings/vehicles` · `GET|PUT /settings/payments` | ADMIN |
 
 **Erreurs** : format constant `{ code, message, details, timestamp }` —
 `BUSINESS_ERROR` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404),
@@ -176,6 +192,7 @@ en français dans l'interface.
 Flotte-taxi/
 ├── Flotte-taxi.code-workspace   → workspace VS Code (racine + backend + frontend + docs)
 ├── demarrer.bat                 → 🚀 lancement en UN clic (API 8180 + UI 4300 + navigateur)
+├── .env.example                 → variables Docker (JWT_SECRET, ports, PostgreSQL)
 ├── docker-compose.yml           → pile complète (PostgreSQL + API + Angular/nginx)
 ├── backend/
 │   ├── mvnw · mvnw.cmd · .mvn/  → Maven Wrapper (aucun Maven à installer)
@@ -194,6 +211,8 @@ Flotte-taxi/
 │   └── src/main/resources/
 │       ├── application.yml      → profil PG (défaut) + profil dev (H2)
 │       └── db/migration/        → V1__schema.sql · V2__demo_data.sql
+│                                  · V3…V7 (CRUD enrichi, paramètres,
+│                                    finances, conflit de planning)
 ├── frontend/
 │   ├── Dockerfile · nginx.conf → build Angular + nginx (proxy /api)
 │   └── src/app/
@@ -201,6 +220,7 @@ Flotte-taxi/
 │       ├── layout/              → menu latéral (selon rôle) + barre supérieure
 │       └── pages/               → login · dashboard · rides · drivers · vehicles
 │                                  clients · availability · statistics · settings
+│                                  payments · expenses · maintenance · planning
 └── docs/CONCEPTION.md           → conception validée (architecture, modèle, écrans)
 ```
 
@@ -216,7 +236,13 @@ Flotte-taxi/
 | 4 | Statistiques, revenus, disponibilité & paramètres admin | ✅ |
 | 5 | Frontend Angular : socle, connexion, layout, dashboard, graphiques | ✅ |
 | 6 | Frontend features : courses, CRUD, disponibilité, statistiques, réglages | ✅ |
-| 7 | Livraison : Docker Compose, README final, vérifications | ✅ |
+| 7 | Livraison : Docker Compose, README initial, vérifications | ✅ |
+| 8 | Recherche/filtres, profils & mot de passe, notifications, assurance & visite technique | ✅ |
+| 9 | Secteurs d'activité, statut du permis, paramètres véhicules (carburant, prix) | ✅ |
+| 10 | Paiements (MVOLA, Orange Money, espèces, encaissement) + prix configurables | ✅ |
+| 11 | Dépenses, maintenance (alertes) + rentabilité par véhicule | ✅ |
+| 12 | Planning mensuel + détection des conflits chauffeur/véhicule | ✅ |
+| 13 | Déploiement : Docker actualisé, `.env.example`, README à jour | ✅ |
 
 ---
 

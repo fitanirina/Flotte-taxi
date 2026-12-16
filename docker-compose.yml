@@ -6,6 +6,7 @@
 #   → application : http://localhost:4300
 #   → API/Swagger : http://localhost:8180/swagger-ui/index.html
 #
+# Variables : copier .env.example en .env (JWT_SECRET, ports…).
 # Sans Docker ? Voir README.md → démarrage en développement (profil H2).
 # =====================================================================
 name: flotte-taxi
@@ -15,9 +16,9 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: taxifleet
-      POSTGRES_USER: taxi
-      POSTGRES_PASSWORD: taxi
+      POSTGRES_DB: ${POSTGRES_DB:-taxifleet}
+      POSTGRES_USER: ${POSTGRES_USER:-taxi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-taxi}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -31,13 +32,13 @@ services:
   backend:
     build: ./backend
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/taxifleet
-      SPRING_DATASOURCE_USERNAME: taxi
-      SPRING_DATASOURCE_PASSWORD: taxi
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-taxifleet}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-taxi}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-taxi}
       # À remplacer en production réelle : variable d'environnement JWT_SECRET
       APP_SECURITY_JWT_SECRET: "${JWT_SECRET:-flotte-taxi-jwt-secret-2026-cle-secrete-tres-longue!!}"
     ports:
-      - "8180:8180"
+      - "${BACKEND_PORT:-8180}:8180"
     depends_on:
       postgres:
         condition: service_healthy
@@ -47,7 +48,7 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "4300:80"
+      - "${FRONTEND_PORT:-4300}:80"
     depends_on:
       - backend
     restart: unless-stopped

@@ -414,3 +414,21 @@ conflits sont calculés à partir des courses existantes)
   chevauchement en minutes, les deux courses cliquables.
 - Données réelles via `GET /rides?from=&to=` (même période) + endpoint
   de conflits ;(USER : filtré côté serveur).
+
+## Lot 13 — Déploiement & documentation
+
+- **`.env.example`** (nouveau) : `JWT_SECRET`, variables PostgreSQL et
+  ports publiés — tous câblés dans `docker-compose.yml` avec valeurs par
+  défaut (`${VAR:-défaut}`), copier en `.env` avant production réelle.
+- **`docker-compose.yml`** actualisé : variables paramétrables
+  (base, utilisateur, mot de passe, ports 8180/4300), healthcheck
+  PostgreSQL, commentaire des migrations **V1 → V7**.
+- **`README.md`** à jour : rôles enrichis (paiements USER, finances
+  MANAGER, planning conflits), données démo (13 courses, dont un conflit),
+  table d'API complétée (paiements, dépenses, maintenance, planning,
+  notifications, profil, rentabilité, mots de passe), arborescence
+  (V3…V7, pages payments/expenses/maintenance/planning), tableau
+  d'avancement **Lots 1–13**, section Docker (`.env.example`).
+- **`backend/Dockerfile`** (Maven → JRE 17 multi-étapes) et
+  **`frontend/Dockerfile`** (Node 22 → nginx avec proxy `/api` +
+  Swagger) inchangés : conformes depuis le Lot 7.
