@@ -72,6 +72,7 @@ public class StatisticsController {
 
     /** GET /api/v1/statistics/fleet?from=…&to=… — disponibilités et taux d'utilisation. */
     @GetMapping("/fleet")
+    public ResponseEntity<FleetResponse> fleet(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
         return ResponseEntity.ok(statisticsService.fleet(from, to));
