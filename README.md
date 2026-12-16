@@ -4,8 +4,10 @@ Application web complète de gestion d'une flotte de taxis à **Antananarivo (Ma
 
 - **Backend** : API REST **Spring Boot 4** (Java **17**, Maven, PostgreSQL + Flyway, JWT, Swagger)
 - **Frontend** : SPA **Angular 22** + **Angular Material** (interface entièrement en français)
-- **Dev sans Docker** : profil **`dev`** avec base **H2 en mémoire** (aucune installation de base requise)
-- **Prod** : **`docker-compose.yml`** (PostgreSQL 17 + API + application)
+- **Déploiement sans Docker (recommandé)** : profil **`dev`** + **H2 en mémoire** —
+  un seul script ([`demarrer.bat`](demarrer.bat) / [`demarrer.sh`](demarrer.sh)),
+  aucune installation de base, aucune conteneurisation
+- **Variante Docker facultative** : `docker-compose.yml` (PostgreSQL 17 + API + application)
 
 Devise **MGA (ariary)**, fuseau **Africa/Antananarivo**, 4 rôles, cycle de vie complet des courses
 avec **attribution automatique par score pondéré explicable**.
@@ -51,18 +53,34 @@ Un choix différent du rang 1 exige un **motif de dérogation** conservé dans `
 
 ---
 
-## Démarrage en développement (recommandé, sans Docker)
+## Déploiement sans Docker (recommandé)
+
+> C'est le déploiement officiel du projet : **rien à installer d'autre**
+> qu'un JDK 17+ et Node.js — pas de Docker, pas de PostgreSQL, pas de
+> conteneur. La base est **H2 en mémoire** (profil `dev`) : les données
+> démo sont rejouées à chaque démarrage (V1 → V7), l'état est toujours propre.
 
 ### 🚀 En UN SEUL lancement (le plus simple)
 
-**Double-clique sur [`demarrer.bat`](demarrer.bat)** à la racine du projet :
+**Windows** : **double-clique sur [`demarrer.bat`](demarrer.bat)** à la racine —
 
 - il vérifie Java, installe les dépendances du frontend si besoin (1ʳᵉ fois) ;
 - il ouvre **2 fenêtres** : API Spring Boot (**8180**) + Application Angular (**4300**) ;
 - il lance le navigateur sur **<http://localhost:4300>** automatiquement.
 
+**Linux / macOS** :
+
+```bash
+chmod +x demarrer.sh        # une seule fois
+./demarrer.sh
+```
+
+Même chose dans un seul terminal : vérifications Java/Node, dépendances
+à la 1ʳᵉ exécution, puis API + UI en arrière-plan et ouverture du
+navigateur ; **Ctrl+C arrête tout**.
+
 **Dans VS Code** : *Terminal → Run Task… → « Demarrer Flotte-taxi (API 8180 + UI 4300) »*.
-Pour arrêter : fermer les deux fenêtres de console.
+Pour arrêter : fermer les deux fenêtres de console (ou Ctrl+C pour le script).
 
 ### Alternative : lancement manuel (deux terminaux)
 
@@ -111,7 +129,11 @@ npm start
 
 ---
 
-## Démarrage avec Docker (production)
+## Variante Docker (facultative)
+
+> **Le projet ne dépend pas de Docker** — cette piste est optionnelle :
+> elle remplace seulement la base H2 en mémoire par un **PostgreSQL
+> persistant** (volume `pgdata`).
 
 ```bash
 docker compose up --build
@@ -191,7 +213,8 @@ en français dans l'interface.
 ```
 Flotte-taxi/
 ├── Flotte-taxi.code-workspace   → workspace VS Code (racine + backend + frontend + docs)
-├── demarrer.bat                 → 🚀 lancement en UN clic (API 8180 + UI 4300 + navigateur)
+├── demarrer.bat                 → 🚀 Windows : lancement en UN clic (API 8180 + UI 4300)
+├── demarrer.sh                  → 🚀 Linux/macOS : idem, un seul terminal, Ctrl+C pour arrêter
 ├── .env.example                 → variables Docker (JWT_SECRET, ports, PostgreSQL)
 ├── docker-compose.yml           → pile complète (PostgreSQL + API + Angular/nginx)
 ├── backend/
@@ -268,5 +291,6 @@ Flotte-taxi/
 | `mvn` introuvable | **Pas de Maven requis** : utilisez `.\mvnw.cmd` (Windows) ou `./mvnw` — le wrapper télécharge Maven au 1ᵉʳ lancement |
 | « java n'est pas reconnu » / `JAVA_HOME` | Il faut un **JDK 17+** : `winget install Microsoft.OpenJDK.17` (ou Eclipse Temurin 17), puis **redémarrer VS Code** |
 | `ng: command not found` | `npm install` dans `frontend/` puis `npm start` |
-| Les données semblent « réinitialisées » | Normal en profil `dev` : H2 est en mémoire, tout repart de V1+V2 |
+| `Permission denied` sur `./demarrer.sh` | `chmod +x demarrer.sh` une seule fois |
+| Les données semblent « réinitialisées » | Normal en profil `dev` : H2 est en mémoire, tout repart de V1 → V7 |
 | Compilation du frontend en erreur de types | `npx ng build` dans `frontend/` pour afficher le détail |

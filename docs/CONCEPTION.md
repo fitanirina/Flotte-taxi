@@ -432,3 +432,15 @@ conflits sont calculés à partir des courses existantes)
 - **`backend/Dockerfile`** (Maven → JRE 17 multi-étapes) et
   **`frontend/Dockerfile`** (Node 22 → nginx avec proxy `/api` +
   Swagger) inchangés : conformes depuis le Lot 7.
+
+### Déploiement final sans Docker (demande explicite)
+
+- **`demarrer.sh`** (nouveau, Linux/macOS) : équivalent exact de
+  `demarrer.bat` — vérifie Java 17+/Node, installe les dépendances à la
+  1ʳᵉ exécution, lance l'API (profil `dev`, H2 en mémoire) et l'UI
+  (:4300), ouvre le navigateur, **Ctrl+C arrête tout**.
+- **README** restructuré : « Déploiement sans Docker (recommandé) »
+  devient la section principale (aucune installation d'autre qu'un JDK
+  et Node, données démo rejouées V1 → V7 à chaque démarrage) ;
+  **Docker est relégué en « Variante facultative »** (PostgreSQL
+  persistant), le projet ne dépendant pas de conteneurs.
